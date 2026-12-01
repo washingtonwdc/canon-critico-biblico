@@ -1,10 +1,27 @@
 import type { AnnotationEntry, Book, CategoryId } from '../types/bible';
 import { normalizeText } from './bibleLayout';
 
+export interface OriginalTermNote {
+  term: string;
+  transliteration: string;
+  language: 'Hebraico' | 'Grego';
+  meaning: string;
+}
+
+export interface ParallelSuggestion {
+  label: string;
+  bookId: string;
+  chapter: number;
+  verse?: string;
+}
+
 export interface ContextualAnalysis {
   topicLabel: string;
   historical: string;
   apologetic: string;
+  manuscriptNote?: string;
+  originalTerms: OriginalTermNote[];
+  parallels: ParallelSuggestion[];
 }
 
 interface TopicRule {
@@ -137,10 +154,136 @@ const TOPIC_RULES: TopicRule[] = [
   },
 ];
 
+function getManuscriptNote(entry: AnnotationEntry): string | undefined {
+  for (const p of entry.passages) {
+    const ch = p.chapter;
+    const v = p.verse;
+    if (p.bookId === 'mrk' && ch === 16 && /^(9|1[0-9]|20)\b/.test(v)) {
+      return 'Variante textual relevante (NT.VMR / SBLGNT): Marcos 16:9–20 está ausente nos códices mais antigos (Sinaítico א e Vaticano B). Traduções baseadas no Texto Crítico (NVI, NAA, NVT) colocam nota ou colchetes; versões baseadas no Textus Receptus (ACF, ARC) mantêm o final longo como texto corrido.';
+    }
+    if (p.bookId === 'jhn' && ((ch === 7 && /^53\b/.test(v)) || (ch === 8 && /^([1-9]|10|11)\b/.test(v)))) {
+      return 'Variante textual relevante (Perícope da Adúltera): João 7:53–8:11 não consta nos papiros P66/P75 nem nos códices Sinaítico e Vaticano, migrando de posição em manuscritos posteriores. Por isso NVI/NAA a isolam entre colchetes, enquanto ACF/ARC a exibem normalmente.';
+    }
+    if (p.bookId === '1jn' && ch === 5 && /^(7|8)\b/.test(v)) {
+      return 'Variante textual relevante (Comma Johanneum): a cláusula trinitária ("no céu: o Pai, a Palavra e o Espírito Santo") está ausente em todos os manuscritos gregos anteriores ao século XIV. Aparece na ACF/ARC (via Textus Receptus), mas é omitida na NVI, NAA e NVT.';
+    }
+    if (
+      (p.bookId === 'mat' && ch === 17 && v === '21') ||
+      (p.bookId === 'mat' && ch === 18 && v === '11') ||
+      (p.bookId === 'mrk' && ch === 9 && (v === '44' || v === '46')) ||
+      (p.bookId === 'act' && ch === 8 && v === '37') ||
+      (p.bookId === 'jhn' && ch === 5 && v === '4')
+    ) {
+      return 'Diferença entre Texto Crítico (Nestle-Aland / SBLGNT) e Textus Receptus: este versículo está ausente nos manuscritos gregos mais antigos, explicando por que traduções modernas (NVI, NAA, NVT) o omitem ou transferem para nota de rodapé, enquanto a ACF/ARC o mantêm.';
+    }
+    if (p.bookId === '2sa' || p.bookId === '1ki' || p.bookId === '2ki' || p.bookId === '1ch' || p.bookId === '2ch') {
+      return 'Transmissão de manuscritos hebraicos: em livros históricos paralelos (Samuel/Reis vs. Crônicas), o Texto Massorético, a Septuaginta (LXX) e os Manuscritos do Mar Morto (Qumran) frequentemente preservam cifras e nomes próprios distintos por erro de leitura de consoantes numéricas.';
+    }
+  }
+  return undefined;
+}
+
+function getOriginalTerms(entry: AnnotationEntry, haystack: string): OriginalTermNote[] {
+  const terms: OriginalTermNote[] = [];
+  const hasGenesisEarly = entry.passages.some((p) => p.bookId === 'gen' && p.chapter <= 3);
+
+  if (hasGenesisEarly || /\bfirmamento\b|\bceus\b/.test(haystack)) {
+    terms.push({
+      term: 'רָקִיעַ',
+      transliteration: 'Raqia',
+      language: 'Hebraico',
+      meaning: 'Superfície batida ou abóbada sólida ("firmamento"), refletindo a cosmologia antiga em que uma cúpula separava as águas superiores das inferiores.',
+    });
+  }
+  if (hasGenesisEarly || /\bdeus\b|\bcriacao\b/.test(haystack)) {
+    terms.push({
+      term: 'אֱלֹהִים / יְהוָה',
+      transliteration: 'Elohim / YHWH',
+      language: 'Hebraico',
+      meaning: 'Dois nomes divinos distintos: Gn 1 usa Elohim (tradição sacerdotal P), enquanto Gn 2 passa a usar YHWH Elohim (tradição javista J).',
+    });
+  }
+  if (/\binferno\b|\bsepultura\b|\bmorte\b|\balem\b|\bsheol\b|\bhades\b/.test(haystack)) {
+    terms.push({
+      term: 'שְׁאוֹל / ᾅδης',
+      transliteration: 'Sheol / Hades',
+      language: 'Hebraico',
+      meaning: 'Morada sombria dos mortos no AT (Sheol) e seu equivalente grego na LXX/NT (Hades). Versões como ACF traduzem por "inferno", enquanto NVI/NAA preferem "sepultura" ou "Hades".',
+    });
+  }
+  if (/\bcenso\b|\bsatanas\b/.test(haystack)) {
+    terms.push({
+      term: 'שָׂטָן',
+      transliteration: 'Satan',
+      language: 'Hebraico',
+      meaning: 'Substantivo comum que significa "adversário" ou "acusador" (sem artigo definido em 1 Cr 21:1), antes de se consolidar como nome próprio do mal absoluto.',
+    });
+  }
+  if (/\bvirgem\b|\bisaias 7\b/.test(haystack)) {
+    terms.push({
+      term: 'עַלְמָה / παρθένος',
+      transliteration: 'Almah / Parthenos',
+      language: 'Hebraico',
+      meaning: 'Em Is 7:14 (hebraico), almah designa "mulher jovem em idade fértil"; a Septuaginta traduziu por parthenos ("virgem"), termo citado em Mt 1:23.',
+    });
+  }
+  if (/\bdia\b|\byom\b/.test(haystack) && hasGenesisEarly) {
+    terms.push({
+      term: 'יוֹם',
+      transliteration: 'Yom',
+      language: 'Hebraico',
+      meaning: 'Significa "dia" de 24h (especialmente acompanhado de "tarde e manhã"), mas em poesia e profecia também pode indicar um período indeterminado.',
+    });
+  }
+  return terms.slice(0, 3);
+}
+
+function getParallelSuggestions(entry: AnnotationEntry): ParallelSuggestion[] {
+  const refs = new Set(entry.passages.map((p) => `${p.bookId}:${p.chapter}`));
+  const suggestions: ParallelSuggestion[] = [];
+
+  if (refs.has('gen:1')) {
+    suggestions.push({ label: 'Comparar com Gênesis 2 (2º relato da Criação)', bookId: 'gen', chapter: 2 });
+  } else if (refs.has('gen:2')) {
+    suggestions.push({ label: 'Comparar com Gênesis 1 (1º relato da Criação)', bookId: 'gen', chapter: 1 });
+  }
+
+  if (refs.has('exo:20')) {
+    suggestions.push({ label: 'Sinopse: Decálogo em Deuteronômio 5', bookId: 'deu', chapter: 5 });
+  } else if (refs.has('deu:5')) {
+    suggestions.push({ label: 'Sinopse: Decálogo em Êxodo 20', bookId: 'exo', chapter: 20 });
+  }
+
+  if (refs.has('2sa:24')) {
+    suggestions.push({ label: 'Paralelo em 1 Crônicas 21 (Censo de Davi)', bookId: '1ch', chapter: 21, verse: '1' });
+  } else if (refs.has('1ch:21')) {
+    suggestions.push({ label: 'Paralelo em 2 Samuel 24 (Censo de Davi)', bookId: '2sa', chapter: 24, verse: '1' });
+  }
+
+  if (refs.has('mat:1')) {
+    suggestions.push({ label: 'Sinopse: Genealogia em Lucas 3', bookId: 'luk', chapter: 3, verse: '23' });
+  } else if (refs.has('luk:3')) {
+    suggestions.push({ label: 'Sinopse: Genealogia em Mateus 1', bookId: 'mat', chapter: 1, verse: '1' });
+  }
+
+  if (refs.has('mat:5') || refs.has('mat:6') || refs.has('mat:7')) {
+    suggestions.push({ label: 'Sinopse: Sermão da Planície (Lucas 6)', bookId: 'luk', chapter: 6, verse: '20' });
+  }
+
+  if (refs.has('mat:28') || refs.has('mrk:16') || refs.has('luk:24') || refs.has('jhn:20')) {
+    if (!refs.has('mat:28')) suggestions.push({ label: 'Sinopse: Ressurreição em Mateus 28', bookId: 'mat', chapter: 28 });
+    if (!refs.has('mrk:16')) suggestions.push({ label: 'Sinopse: Ressurreição em Marcos 16', bookId: 'mrk', chapter: 16 });
+    if (!refs.has('luk:24')) suggestions.push({ label: 'Sinopse: Ressurreição em Lucas 24', bookId: 'luk', chapter: 24 });
+    if (!refs.has('jhn:20')) suggestions.push({ label: 'Sinopse: Ressurreição em João 20', bookId: 'jhn', chapter: 20 });
+  }
+
+  return suggestions.slice(0, 3);
+}
+
 function getCorpusFallback(
   category: CategoryId,
   book: Book | undefined
-): ContextualAnalysis {
+): Omit<ContextualAnalysis, 'manuscriptNote' | 'originalTerms' | 'parallels'> {
   const group = book?.group ?? 'tradição bíblica';
   const name = book?.name ?? 'texto bíblico';
 
@@ -187,12 +330,19 @@ export function getContextualAnalysis(
     ].join(' ')
   );
 
+  const manuscriptNote = getManuscriptNote(entry);
+  const originalTerms = getOriginalTerms(entry, haystack);
+  const parallels = getParallelSuggestions(entry);
+
   for (const rule of TOPIC_RULES) {
     if (rule.match.test(haystack)) {
       return {
         topicLabel: rule.topicLabel,
         historical: rule.historical,
         apologetic: rule.apologetic,
+        manuscriptNote,
+        originalTerms,
+        parallels,
       };
     }
   }
@@ -200,7 +350,13 @@ export function getContextualAnalysis(
   const firstBook = entry.passages[0]
     ? booksById[entry.passages[0].bookId]
     : undefined;
-  return getCorpusFallback(entry.category, firstBook);
+  const fallback = getCorpusFallback(entry.category, firstBook);
+  return {
+    ...fallback,
+    manuscriptNote,
+    originalTerms,
+    parallels,
+  };
 }
 
 const GENERIC_SUMMARY_PREFIXES = [
