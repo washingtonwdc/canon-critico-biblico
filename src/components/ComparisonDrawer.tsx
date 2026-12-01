@@ -10,8 +10,9 @@ import {
   X,
 } from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
-import type { AnnotationEntry, Book, CategoryId } from '../types/bible';
+import type { AnnotationEntry, Book } from '../types/bible';
 import { getDivergentTokenSet, normalizeText } from '../utils/bibleLayout';
+import { getAnalyticalSummary, getContextualAnalysis } from '../utils/contextAnalyzer';
 import {
   BIBLE_VERSION_LIST,
   BIBLE_VERSIONS,
@@ -38,42 +39,6 @@ interface ComparisonDrawerProps {
     v2: BibleVersionId | 'none'
   ) => void;
 }
-
-const CONTEXT_BY_CATEGORY: Record<
-  CategoryId,
-  { historical: string; apologetic: string }
-> = {
-  contradicoes: {
-    historical:
-      'A crítica histórico-literária observa que muitos livros bíblicos foram compostos a partir de múltiplas tradições orais e fontes escritas (como as fontes J, E, D e P no Pentateuco, ou os relatos paralelos de Samuel-Reis e Crônicas) editadas em épocas distintas, preservando números, nomes e ênfases teológicas diferentes.',
-    apologetic:
-      'A apologética tradicional costuma harmonizar essas passagens considerando arredondamentos numéricos, variações de copistas antigos, diferenças de perspectiva entre testemunhas (nos Evangelhos) ou mudanças de contexto histórico entre a aliança mosaica e a nova aliança.',
-  },
-  ciencia: {
-    historical:
-      'Os autores bíblicos descreveram o cosmos a partir da visão fenomenológica e cosmológica do Antigo Oriente Próximo (Terra plana sobre colunas, abóbada sólida separando águas celestes, geocentrismo), antes do desenvolvimento do método científico moderno.',
-    apologetic:
-      'Teólogos e comentaristas costumam interpretar essas passagens como linguagem poética, fenomenológica (como aparece ao observador humano, ex.: "o sol nasceu") ou acomodação cultural para comunicar verdades espirituais sem pretensão de tratado científico.',
-  },
-  violencia: {
-    historical:
-      'Relatos de guerra santa (herem), punições capitais e maldições refletem os códigos jurídicos e tribais da Idade do Bronze e do Ferro no Levante, comuns também em inscrições assírias, moabitas e babilônicas do mesmo período.',
-    apologetic:
-      'Na leitura teológica clássica, esses episódios são frequentemente contextualizados como juízos históricos específicos, hipérboles retóricas de guerra antiga ou etapas pedagógicas progressivas superadas pela ética do Novo Testamento.',
-  },
-  mulheres: {
-    historical:
-      'As leis familiares e eclesiásticas do texto refletem estruturas patriarcais da antiguidade israelita e greco-romana, onde a mulher era juridicamente vinculada à autoridade do pai ou do marido.',
-    apologetic:
-      'Intérpretes igualitários destacam que algumas normas da época buscavam limitar abusos antigos ou respondiam a situações locais específicas em igrejas como Corinto e Éfeso, apontando para textos como Gálatas 3:28 como princípio universal.',
-  },
-  outros: {
-    historical:
-      'Passagens sobre escravidão, intolerância religiosa ou episódios sobrenaturais literais mostram como instituições sociais antigas e narrativas prodigiosas eram integradas à legislação e à memória religiosa da comunidade.',
-    apologetic:
-      'A leitura confessional argumenta que muitas regulamentações antigas buscavam mitigar práticas ainda mais severas do mundo antigo ou possuem sentido simbólico, tipológico e espiritual dentro do cânon.',
-  },
-};
 
 function HighlightedText({
   text,
@@ -216,7 +181,14 @@ export function ComparisonDrawer({
   }, [entry, primaryVersion, loadedBibles]);
 
   const category = entry ? CATEGORIES[entry.category] : null;
-  const contextInfo = entry ? CONTEXT_BY_CATEGORY[entry.category] : null;
+  const contextInfo = useMemo(
+    () => (entry ? getContextualAnalysis(entry, booksById) : null),
+    [entry, booksById]
+  );
+  const analyticalSummary = useMemo(
+    () => (entry ? getAnalyticalSummary(entry, booksById) : ''),
+    [entry, booksById]
+  );
   const isParallel = parallelVersion !== 'none';
 
   return (
@@ -285,7 +257,7 @@ export function ComparisonDrawer({
                 Resumo analítico
               </h2>
               <p className="text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed">
-                {entry.summary}
+                {analyticalSummary}
               </p>
             </div>
 
@@ -466,9 +438,14 @@ export function ComparisonDrawer({
             {/* Historical Context & Apologetic Counterpoint (open by default, collapsible) */}
             <details open className="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60">
               <summary className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 text-sm font-semibold text-[var(--text-primary)] cursor-pointer select-none list-none">
-                <span>Contexto histórico e visão apologética</span>
+                <span className="flex flex-wrap items-center gap-2">
+                  <span>Contexto histórico e visão apologética</span>
+                  <span className="text-[11px] font-normal px-2 py-0.5 rounded-md bg-[var(--bg-elevated)] text-[var(--text-muted)] border border-[var(--border-subtle)]">
+                    {contextInfo.topicLabel}
+                  </span>
+                </span>
                 <ChevronDown
-                  className="w-4 h-4 text-[var(--text-muted)] transition-transform group-open:rotate-180"
+                  className="w-4 h-4 text-[var(--text-muted)] transition-transform group-open:rotate-180 shrink-0"
                   aria-hidden="true"
                 />
               </summary>

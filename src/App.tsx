@@ -583,6 +583,7 @@ export function App() {
               </div>
               <CatalogView
                 entries={filteredEntries}
+                booksById={booksById}
                 selectedEntryId={selectedEntryId}
                 onSelectEntry={(entry) => setSelectedEntryId(entry.id)}
                 onResetFilters={resetFilters}
@@ -595,6 +596,7 @@ export function App() {
         {activeTab === 'catalogo' && (
           <CatalogView
             entries={filteredEntries}
+            booksById={booksById}
             selectedEntryId={selectedEntryId}
             onSelectEntry={(entry) => setSelectedEntryId(entry.id)}
             onResetFilters={resetFilters}

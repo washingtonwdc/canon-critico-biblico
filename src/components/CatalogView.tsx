@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeftRight, BookOpen, ChevronDown, ChevronRight } from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
-import type { AnnotationEntry } from '../types/bible';
+import type { AnnotationEntry, Book } from '../types/bible';
+import { getAnalyticalSummary } from '../utils/contextAnalyzer';
 import { CategoryIcon } from './CategoryIcon';
 
 interface CatalogViewProps {
   entries: AnnotationEntry[];
+  booksById: Record<string, Book>;
   selectedEntryId: string | null;
   onSelectEntry: (entry: AnnotationEntry) => void;
   onResetFilters: () => void;
@@ -15,6 +17,7 @@ const PAGE_SIZE = 48;
 
 export function CatalogView({
   entries,
+  booksById,
   selectedEntryId,
   onSelectEntry,
   onResetFilters,
@@ -93,7 +96,7 @@ export function CatalogView({
                 </h3>
 
                 <p className="mt-2 text-[13px] text-[var(--text-secondary)] leading-relaxed line-clamp-2 max-w-[68ch]">
-                  {entry.summary}
+                  {getAnalyticalSummary(entry, booksById)}
                 </p>
               </div>
 
