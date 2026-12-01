@@ -1,0 +1,1058 @@
+[
+  {
+    "id": "gen",
+    "order": 1,
+    "name": "Gênesis",
+    "enName": "Genesis",
+    "abbrev": "Gn",
+    "chapters": 50,
+    "testament": "AT",
+    "group": "Pentateuco",
+    "sabStats": {
+      "ciencia": 149,
+      "violencia": 100,
+      "mulheres": 156,
+      "outros": 15
+    }
+  },
+  {
+    "id": "exo",
+    "order": 2,
+    "name": "Êxodo",
+    "enName": "Exodus",
+    "abbrev": "Êx",
+    "chapters": 40,
+    "testament": "AT",
+    "group": "Pentateuco",
+    "sabStats": {
+      "ciencia": 15,
+      "violencia": 172,
+      "mulheres": 11,
+      "outros": 0
+    }
+  },
+  {
+    "id": "lev",
+    "order": 3,
+    "name": "Levítico",
+    "enName": "Leviticus",
+    "abbrev": "Lv",
+    "chapters": 27,
+    "testament": "AT",
+    "group": "Pentateuco",
+    "sabStats": {
+      "ciencia": 56,
+      "violencia": 341,
+      "mulheres": 76,
+      "outros": 2
+    }
+  },
+  {
+    "id": "num",
+    "order": 4,
+    "name": "Números",
+    "enName": "Numbers",
+    "abbrev": "Nm",
+    "chapters": 36,
+    "testament": "AT",
+    "group": "Pentateuco",
+    "sabStats": {
+      "ciencia": 23,
+      "violencia": 316,
+      "mulheres": 113,
+      "outros": 0
+    }
+  },
+  {
+    "id": "deu",
+    "order": 5,
+    "name": "Deuteronômio",
+    "enName": "Deuteronomy",
+    "abbrev": "Dt",
+    "chapters": 34,
+    "testament": "AT",
+    "group": "Pentateuco",
+    "sabStats": {
+      "ciencia": 22,
+      "violencia": 333,
+      "mulheres": 43,
+      "outros": 5
+    }
+  },
+  {
+    "id": "jos",
+    "order": 6,
+    "name": "Josué",
+    "enName": "Joshua",
+    "abbrev": "Js",
+    "chapters": 24,
+    "testament": "AT",
+    "group": "Históricos",
+    "sabStats": {
+      "ciencia": 8,
+      "violencia": 108,
+      "mulheres": 2,
+      "outros": 0
+    }
+  },
+  {
+    "id": "jdg",
+    "order": 7,
+    "name": "Juízes",
+    "enName": "Judges",
+    "abbrev": "Jz",
+    "chapters": 21,
+    "testament": "AT",
+    "group": "Históricos",
+    "sabStats": {
+      "ciencia": 6,
+      "violencia": 115,
+      "mulheres": 72,
+      "outros": 0
+    }
+  },
+  {
+    "id": "rut",
+    "order": 8,
+    "name": "Rute",
+    "enName": "Ruth",
+    "abbrev": "Rt",
+    "chapters": 4,
+    "testament": "AT",
+    "group": "Históricos",
+    "sabStats": {
+      "ciencia": 0,
+      "violencia": 0,
+      "mulheres": 4,
+      "outros": 1
+    }
+  },
+  {
+    "id": "1sa",
+    "order": 9,
+    "name": "1 Samuel",
+    "enName": "1 Samuel",
+    "abbrev": "1Sm",
+    "chapters": 31,
+    "testament": "AT",
+    "group": "Históricos",
+    "sabStats": {
+      "ciencia": 5,
+      "violencia": 129,
+      "mulheres": 20,
+      "outros": 25
+    }
+  },
+  {
+    "id": "2sa",
+    "order": 10,
+    "name": "2 Samuel",
+    "enName": "2 Samuel",
+    "abbrev": "2Sm",
+    "chapters": 24,
+    "testament": "AT",
+    "group": "Históricos",
+    "sabStats": {
+      "ciencia": 9,
+      "violencia": 89,
+      "mulheres": 82,
+      "outros": 4
+    }
+  },
+  {
+    "id": "1ki",
+    "order": 11,
+    "name": "1 Reis",
+    "enName": "1 Kings",
+    "abbrev": "1Rs",
+    "chapters": 22,
+    "testament": "AT",
+    "group": "Históricos",
+    "sabStats": {
+      "ciencia": 11,
+      "violencia": 93,
+      "mulheres": 12,
+      "outros": 3
+    }
+  },
+  {
+    "id": "2ki",
+    "order": 12,
+    "name": "2 Reis",
+    "enName": "2 Kings",
+    "abbrev": "2Rs",
+    "chapters": 25,
+    "testament": "AT",
+    "group": "Históricos",
+    "sabStats": {
+      "ciencia": 15,
+      "violencia": 76,
+      "mulheres": 0,
+      "outros": 4
+    }
+  },
+  {
+    "id": "1ch",
+    "order": 13,
+    "name": "1 Crônicas",
+    "enName": "1 Chronicles",
+    "abbrev": "1Cr",
+    "chapters": 29,
+    "testament": "AT",
+    "group": "Históricos",
+    "sabStats": {
+      "ciencia": 7,
+      "violencia": 50,
+      "mulheres": 6,
+      "outros": 0
+    }
+  },
+  {
+    "id": "2ch",
+    "order": 14,
+    "name": "2 Crônicas",
+    "enName": "2 Chronicles",
+    "abbrev": "2Cr",
+    "chapters": 36,
+    "testament": "AT",
+    "group": "Históricos",
+    "sabStats": {
+      "ciencia": 18,
+      "violencia": 122,
+      "mulheres": 9,
+      "outros": 0
+    }
+  },
+  {
+    "id": "ezr",
+    "order": 15,
+    "name": "Esdras",
+    "enName": "Ezra",
+    "abbrev": "Ed",
+    "chapters": 10,
+    "testament": "AT",
+    "group": "Históricos",
+    "sabStats": {
+      "ciencia": 2,
+      "violencia": 0,
+      "mulheres": 4,
+      "outros": 0
+    }
+  },
+  {
+    "id": "neh",
+    "order": 16,
+    "name": "Neemias",
+    "enName": "Nehemiah",
+    "abbrev": "Ne",
+    "chapters": 13,
+    "testament": "AT",
+    "group": "Históricos",
+    "sabStats": {
+      "ciencia": 0,
+      "violencia": 0,
+      "mulheres": 5,
+      "outros": 0
+    }
+  },
+  {
+    "id": "est",
+    "order": 17,
+    "name": "Ester",
+    "enName": "Esther",
+    "abbrev": "Et",
+    "chapters": 10,
+    "testament": "AT",
+    "group": "Históricos",
+    "sabStats": {
+      "ciencia": 1,
+      "violencia": 45,
+      "mulheres": 25,
+      "outros": 0
+    }
+  },
+  {
+    "id": "job",
+    "order": 18,
+    "name": "Jó",
+    "enName": "Job",
+    "abbrev": "Jó",
+    "chapters": 42,
+    "testament": "AT",
+    "group": "Poéticos",
+    "sabStats": {
+      "ciencia": 29,
+      "violencia": 31,
+      "mulheres": 7,
+      "outros": 0
+    }
+  },
+  {
+    "id": "psa",
+    "order": 19,
+    "name": "Salmos",
+    "enName": "Psalms",
+    "abbrev": "Sl",
+    "chapters": 150,
+    "testament": "AT",
+    "group": "Poéticos",
+    "sabStats": {
+      "ciencia": 56,
+      "violencia": 121,
+      "mulheres": 5,
+      "outros": 0
+    }
+  },
+  {
+    "id": "pro",
+    "order": 20,
+    "name": "Provérbios",
+    "enName": "Proverbs",
+    "abbrev": "Pv",
+    "chapters": 31,
+    "testament": "AT",
+    "group": "Poéticos",
+    "sabStats": {
+      "ciencia": 5,
+      "violencia": 22,
+      "mulheres": 55,
+      "outros": 0
+    }
+  },
+  {
+    "id": "ecc",
+    "order": 21,
+    "name": "Eclesiastes",
+    "enName": "Ecclesiastes",
+    "abbrev": "Ec",
+    "chapters": 12,
+    "testament": "AT",
+    "group": "Poéticos",
+    "sabStats": {
+      "ciencia": 7,
+      "violencia": 0,
+      "mulheres": 1,
+      "outros": 0
+    }
+  },
+  {
+    "id": "sng",
+    "order": 22,
+    "name": "Cânticos",
+    "enName": "Song of Solomon",
+    "abbrev": "Ct",
+    "chapters": 8,
+    "testament": "AT",
+    "group": "Poéticos",
+    "sabStats": {
+      "ciencia": 0,
+      "violencia": 0,
+      "mulheres": 1,
+      "outros": 0
+    }
+  },
+  {
+    "id": "isa",
+    "order": 23,
+    "name": "Isaías",
+    "enName": "Isaiah",
+    "abbrev": "Is",
+    "chapters": 66,
+    "testament": "AT",
+    "group": "Profetas Maiores",
+    "sabStats": {
+      "ciencia": 38,
+      "violencia": 75,
+      "mulheres": 12,
+      "outros": 9
+    }
+  },
+  {
+    "id": "jer",
+    "order": 24,
+    "name": "Jeremias",
+    "enName": "Jeremiah",
+    "abbrev": "Jr",
+    "chapters": 52,
+    "testament": "AT",
+    "group": "Profetas Maiores",
+    "sabStats": {
+      "ciencia": 13,
+      "violencia": 190,
+      "mulheres": 31,
+      "outros": 10
+    }
+  },
+  {
+    "id": "lam",
+    "order": 25,
+    "name": "Lamentações",
+    "enName": "Lamentations",
+    "abbrev": "Lm",
+    "chapters": 5,
+    "testament": "AT",
+    "group": "Profetas Maiores",
+    "sabStats": {
+      "ciencia": 1,
+      "violencia": 23,
+      "mulheres": 12,
+      "outros": 0
+    }
+  },
+  {
+    "id": "ezk",
+    "order": 26,
+    "name": "Ezequiel",
+    "enName": "Ezekiel",
+    "abbrev": "Ez",
+    "chapters": 48,
+    "testament": "AT",
+    "group": "Profetas Maiores",
+    "sabStats": {
+      "ciencia": 8,
+      "violencia": 397,
+      "mulheres": 142,
+      "outros": 0
+    }
+  },
+  {
+    "id": "dan",
+    "order": 27,
+    "name": "Daniel",
+    "enName": "Daniel",
+    "abbrev": "Dn",
+    "chapters": 12,
+    "testament": "AT",
+    "group": "Profetas Maiores",
+    "sabStats": {
+      "ciencia": 10,
+      "violencia": 3,
+      "mulheres": 0,
+      "outros": 1
+    }
+  },
+  {
+    "id": "hos",
+    "order": 28,
+    "name": "Oséias",
+    "enName": "Hosea",
+    "abbrev": "Os",
+    "chapters": 14,
+    "testament": "AT",
+    "group": "Profetas Menores",
+    "sabStats": {
+      "ciencia": 0,
+      "violencia": 22,
+      "mulheres": 21,
+      "outros": 0
+    }
+  },
+  {
+    "id": "jol",
+    "order": 29,
+    "name": "Joel",
+    "enName": "Joel",
+    "abbrev": "Jl",
+    "chapters": 3,
+    "testament": "AT",
+    "group": "Profetas Menores",
+    "sabStats": {
+      "ciencia": 4,
+      "violencia": 5,
+      "mulheres": 0,
+      "outros": 0
+    }
+  },
+  {
+    "id": "amo",
+    "order": 30,
+    "name": "Amós",
+    "enName": "Amos",
+    "abbrev": "Am",
+    "chapters": 9,
+    "testament": "AT",
+    "group": "Profetas Menores",
+    "sabStats": {
+      "ciencia": 8,
+      "violencia": 41,
+      "mulheres": 2,
+      "outros": 0
+    }
+  },
+  {
+    "id": "oba",
+    "order": 31,
+    "name": "Obadias",
+    "enName": "Obadiah",
+    "abbrev": "Ob",
+    "chapters": 1,
+    "testament": "AT",
+    "group": "Profetas Menores",
+    "sabStats": {
+      "ciencia": 0,
+      "violencia": 0,
+      "mulheres": 0,
+      "outros": 0
+    }
+  },
+  {
+    "id": "jon",
+    "order": 32,
+    "name": "Jonas",
+    "enName": "Jonah",
+    "abbrev": "Jn",
+    "chapters": 4,
+    "testament": "AT",
+    "group": "Profetas Menores",
+    "sabStats": {
+      "ciencia": 3,
+      "violencia": 0,
+      "mulheres": 0,
+      "outros": 0
+    }
+  },
+  {
+    "id": "mic",
+    "order": 33,
+    "name": "Miquéias",
+    "enName": "Micah",
+    "abbrev": "Mq",
+    "chapters": 7,
+    "testament": "AT",
+    "group": "Profetas Menores",
+    "sabStats": {
+      "ciencia": 1,
+      "violencia": 20,
+      "mulheres": 2,
+      "outros": 0
+    }
+  },
+  {
+    "id": "nam",
+    "order": 34,
+    "name": "Naum",
+    "enName": "Nahum",
+    "abbrev": "Na",
+    "chapters": 3,
+    "testament": "AT",
+    "group": "Profetas Menores",
+    "sabStats": {
+      "ciencia": 5,
+      "violencia": 7,
+      "mulheres": 4,
+      "outros": 0
+    }
+  },
+  {
+    "id": "hab",
+    "order": 35,
+    "name": "Habacuque",
+    "enName": "Habakkuk",
+    "abbrev": "Hc",
+    "chapters": 3,
+    "testament": "AT",
+    "group": "Profetas Menores",
+    "sabStats": {
+      "ciencia": 6,
+      "violencia": 7,
+      "mulheres": 0,
+      "outros": 0
+    }
+  },
+  {
+    "id": "zep",
+    "order": 36,
+    "name": "Sofonias",
+    "enName": "Zephaniah",
+    "abbrev": "Sf",
+    "chapters": 3,
+    "testament": "AT",
+    "group": "Profetas Menores",
+    "sabStats": {
+      "ciencia": 0,
+      "violencia": 22,
+      "mulheres": 1,
+      "outros": 0
+    }
+  },
+  {
+    "id": "hag",
+    "order": 37,
+    "name": "Ageu",
+    "enName": "Haggai",
+    "abbrev": "Ag",
+    "chapters": 2,
+    "testament": "AT",
+    "group": "Profetas Menores",
+    "sabStats": {
+      "ciencia": 2,
+      "violencia": 1,
+      "mulheres": 0,
+      "outros": 0
+    }
+  },
+  {
+    "id": "zec",
+    "order": 38,
+    "name": "Zacarias",
+    "enName": "Zechariah",
+    "abbrev": "Zc",
+    "chapters": 14,
+    "testament": "AT",
+    "group": "Profetas Menores",
+    "sabStats": {
+      "ciencia": 4,
+      "violencia": 22,
+      "mulheres": 4,
+      "outros": 0
+    }
+  },
+  {
+    "id": "mal",
+    "order": 39,
+    "name": "Malaquias",
+    "enName": "Malachi",
+    "abbrev": "Ml",
+    "chapters": 4,
+    "testament": "AT",
+    "group": "Profetas Menores",
+    "sabStats": {
+      "ciencia": 1,
+      "violencia": 12,
+      "mulheres": 1,
+      "outros": 0
+    }
+  },
+  {
+    "id": "mat",
+    "order": 40,
+    "name": "Mateus",
+    "enName": "Matthew",
+    "abbrev": "Mt",
+    "chapters": 28,
+    "testament": "NT",
+    "group": "Evangelhos",
+    "sabStats": {
+      "ciencia": 50,
+      "violencia": 115,
+      "mulheres": 20,
+      "outros": 12
+    }
+  },
+  {
+    "id": "mrk",
+    "order": 41,
+    "name": "Marcos",
+    "enName": "Mark",
+    "abbrev": "Mc",
+    "chapters": 16,
+    "testament": "NT",
+    "group": "Evangelhos",
+    "sabStats": {
+      "ciencia": 52,
+      "violencia": 33,
+      "mulheres": 7,
+      "outros": 0
+    }
+  },
+  {
+    "id": "luk",
+    "order": 42,
+    "name": "Lucas",
+    "enName": "Luke",
+    "abbrev": "Lc",
+    "chapters": 24,
+    "testament": "NT",
+    "group": "Evangelhos",
+    "sabStats": {
+      "ciencia": 90,
+      "violencia": 59,
+      "mulheres": 11,
+      "outros": 5
+    }
+  },
+  {
+    "id": "jhn",
+    "order": 43,
+    "name": "João",
+    "enName": "John",
+    "abbrev": "Jo",
+    "chapters": 21,
+    "testament": "NT",
+    "group": "Evangelhos",
+    "sabStats": {
+      "ciencia": 30,
+      "violencia": 20,
+      "mulheres": 14,
+      "outros": 0
+    }
+  },
+  {
+    "id": "act",
+    "order": 44,
+    "name": "Atos",
+    "enName": "Acts",
+    "abbrev": "At",
+    "chapters": 28,
+    "testament": "NT",
+    "group": "Atos",
+    "sabStats": {
+      "ciencia": 31,
+      "violencia": 36,
+      "mulheres": 12,
+      "outros": 13
+    }
+  },
+  {
+    "id": "rom",
+    "order": 45,
+    "name": "Romanos",
+    "enName": "Romans",
+    "abbrev": "Rm",
+    "chapters": 16,
+    "testament": "NT",
+    "group": "Epístolas Paulinas",
+    "sabStats": {
+      "ciencia": 9,
+      "violencia": 5,
+      "mulheres": 1,
+      "outros": 5
+    }
+  },
+  {
+    "id": "1co",
+    "order": 46,
+    "name": "1 Coríntios",
+    "enName": "1 Corinthians",
+    "abbrev": "1Co",
+    "chapters": 16,
+    "testament": "NT",
+    "group": "Epístolas Paulinas",
+    "sabStats": {
+      "ciencia": 6,
+      "violencia": 4,
+      "mulheres": 13,
+      "outros": 2
+    }
+  },
+  {
+    "id": "2co",
+    "order": 47,
+    "name": "2 Coríntios",
+    "enName": "2 Corinthians",
+    "abbrev": "2Co",
+    "chapters": 13,
+    "testament": "NT",
+    "group": "Epístolas Paulinas",
+    "sabStats": {
+      "ciencia": 1,
+      "violencia": 1,
+      "mulheres": 0,
+      "outros": 0
+    }
+  },
+  {
+    "id": "gal",
+    "order": 48,
+    "name": "Gálatas",
+    "enName": "Galatians",
+    "abbrev": "Gl",
+    "chapters": 6,
+    "testament": "NT",
+    "group": "Epístolas Paulinas",
+    "sabStats": {
+      "ciencia": 0,
+      "violencia": 2,
+      "mulheres": 0,
+      "outros": 0
+    }
+  },
+  {
+    "id": "eph",
+    "order": 49,
+    "name": "Efésios",
+    "enName": "Ephesians",
+    "abbrev": "Ef",
+    "chapters": 6,
+    "testament": "NT",
+    "group": "Epístolas Paulinas",
+    "sabStats": {
+      "ciencia": 1,
+      "violencia": 5,
+      "mulheres": 4,
+      "outros": 0
+    }
+  },
+  {
+    "id": "php",
+    "order": 50,
+    "name": "Filipenses",
+    "enName": "Philippians",
+    "abbrev": "Fp",
+    "chapters": 4,
+    "testament": "NT",
+    "group": "Epístolas Paulinas",
+    "sabStats": {
+      "ciencia": 0,
+      "violencia": 0,
+      "mulheres": 0,
+      "outros": 0
+    }
+  },
+  {
+    "id": "col",
+    "order": 51,
+    "name": "Colossenses",
+    "enName": "Colossians",
+    "abbrev": "Cl",
+    "chapters": 4,
+    "testament": "NT",
+    "group": "Epístolas Paulinas",
+    "sabStats": {
+      "ciencia": 2,
+      "violencia": 3,
+      "mulheres": 1,
+      "outros": 0
+    }
+  },
+  {
+    "id": "1th",
+    "order": 52,
+    "name": "1 Tessalonicenses",
+    "enName": "1 Thessalonians",
+    "abbrev": "1Ts",
+    "chapters": 5,
+    "testament": "NT",
+    "group": "Epístolas Paulinas",
+    "sabStats": {
+      "ciencia": 0,
+      "violencia": 2,
+      "mulheres": 1,
+      "outros": 0
+    }
+  },
+  {
+    "id": "2th",
+    "order": 53,
+    "name": "2 Tessalonicenses",
+    "enName": "2 Thessalonians",
+    "abbrev": "2Ts",
+    "chapters": 3,
+    "testament": "NT",
+    "group": "Epístolas Paulinas",
+    "sabStats": {
+      "ciencia": 0,
+      "violencia": 6,
+      "mulheres": 0,
+      "outros": 0
+    }
+  },
+  {
+    "id": "1ti",
+    "order": 54,
+    "name": "1 Timóteo",
+    "enName": "1 Timothy",
+    "abbrev": "1Tm",
+    "chapters": 6,
+    "testament": "NT",
+    "group": "Epístolas Paulinas",
+    "sabStats": {
+      "ciencia": 7,
+      "violencia": 0,
+      "mulheres": 27,
+      "outros": 1
+    }
+  },
+  {
+    "id": "2ti",
+    "order": 55,
+    "name": "2 Timóteo",
+    "enName": "2 Timothy",
+    "abbrev": "2Tm",
+    "chapters": 4,
+    "testament": "NT",
+    "group": "Epístolas Paulinas",
+    "sabStats": {
+      "ciencia": 0,
+      "violencia": 0,
+      "mulheres": 2,
+      "outros": 1
+    }
+  },
+  {
+    "id": "tit",
+    "order": 56,
+    "name": "Tito",
+    "enName": "Titus",
+    "abbrev": "Tt",
+    "chapters": 3,
+    "testament": "NT",
+    "group": "Epístolas Paulinas",
+    "sabStats": {
+      "ciencia": 0,
+      "violencia": 0,
+      "mulheres": 4,
+      "outros": 0
+    }
+  },
+  {
+    "id": "phm",
+    "order": 57,
+    "name": "Filemom",
+    "enName": "Philemon",
+    "abbrev": "Fm",
+    "chapters": 1,
+    "testament": "NT",
+    "group": "Epístolas Paulinas",
+    "sabStats": {
+      "ciencia": 0,
+      "violencia": 0,
+      "mulheres": 0,
+      "outros": 0
+    }
+  },
+  {
+    "id": "heb",
+    "order": 58,
+    "name": "Hebreus",
+    "enName": "Hebrews",
+    "abbrev": "Hb",
+    "chapters": 13,
+    "testament": "NT",
+    "group": "Epístolas Gerais",
+    "sabStats": {
+      "ciencia": 2,
+      "violencia": 29,
+      "mulheres": 0,
+      "outros": 0
+    }
+  },
+  {
+    "id": "jas",
+    "order": 59,
+    "name": "Tiago",
+    "enName": "James",
+    "abbrev": "Tg",
+    "chapters": 5,
+    "testament": "NT",
+    "group": "Epístolas Gerais",
+    "sabStats": {
+      "ciencia": 5,
+      "violencia": 3,
+      "mulheres": 0,
+      "outros": 0
+    }
+  },
+  {
+    "id": "1pe",
+    "order": 60,
+    "name": "1 Pedro",
+    "enName": "1 Peter",
+    "abbrev": "1Pe",
+    "chapters": 5,
+    "testament": "NT",
+    "group": "Epístolas Gerais",
+    "sabStats": {
+      "ciencia": 0,
+      "violencia": 4,
+      "mulheres": 7,
+      "outros": 0
+    }
+  },
+  {
+    "id": "2pe",
+    "order": 61,
+    "name": "2 Pedro",
+    "enName": "2 Peter",
+    "abbrev": "2Pe",
+    "chapters": 3,
+    "testament": "NT",
+    "group": "Epístolas Gerais",
+    "sabStats": {
+      "ciencia": 2,
+      "violencia": 5,
+      "mulheres": 11,
+      "outros": 4
+    }
+  },
+  {
+    "id": "1jn",
+    "order": 62,
+    "name": "1 João",
+    "enName": "1 John",
+    "abbrev": "1Jo",
+    "chapters": 5,
+    "testament": "NT",
+    "group": "Epístolas Gerais",
+    "sabStats": {
+      "ciencia": 0,
+      "violencia": 1,
+      "mulheres": 2,
+      "outros": 0
+    }
+  },
+  {
+    "id": "2jn",
+    "order": 63,
+    "name": "2 João",
+    "enName": "2 John",
+    "abbrev": "2Jo",
+    "chapters": 1,
+    "testament": "NT",
+    "group": "Epístolas Gerais",
+    "sabStats": {
+      "ciencia": 0,
+      "violencia": 0,
+      "mulheres": 0,
+      "outros": 0
+    }
+  },
+  {
+    "id": "3jn",
+    "order": 64,
+    "name": "3 João",
+    "enName": "3 John",
+    "abbrev": "3Jo",
+    "chapters": 1,
+    "testament": "NT",
+    "group": "Epístolas Gerais",
+    "sabStats": {
+      "ciencia": 0,
+      "violencia": 0,
+      "mulheres": 0,
+      "outros": 0
+    }
+  },
+  {
+    "id": "jud",
+    "order": 65,
+    "name": "Judas",
+    "enName": "Jude",
+    "abbrev": "Jd",
+    "chapters": 1,
+    "testament": "NT",
+    "group": "Epístolas Gerais",
+    "sabStats": {
+      "ciencia": 0,
+      "violencia": 0,
+      "mulheres": 0,
+      "outros": 0
+    }
+  },
+  {
+    "id": "rev",
+    "order": 66,
+    "name": "Apocalipse",
+    "enName": "Revelation",
+    "abbrev": "Ap",
+    "chapters": 22,
+    "testament": "NT",
+    "group": "Apocalipse",
+    "sabStats": {
+      "ciencia": 19,
+      "violencia": 87,
+      "mulheres": 20,
+      "outros": 6
+    }
+  }
+]
