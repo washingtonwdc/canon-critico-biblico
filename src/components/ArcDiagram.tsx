@@ -415,7 +415,7 @@ export function ArcDiagram({
           {/* Testament labels */}
           <text
             x={PADDING_X + (ntBoundaryX - PADDING_X) / 2}
-            y={26}
+            y={Math.max(26, viewOrigin.y + 20 / fontScale)}
             textAnchor="middle"
             fill="var(--text-muted)"
             fontSize={12 / fontScale}
@@ -425,7 +425,7 @@ export function ArcDiagram({
           </text>
           <text
             x={ntBoundaryX + (SVG_WIDTH - PADDING_X - ntBoundaryX) / 2}
-            y={26}
+            y={Math.max(26, viewOrigin.y + 20 / fontScale)}
             textAnchor="middle"
             fill="var(--text-muted)"
             fontSize={12 / fontScale}
