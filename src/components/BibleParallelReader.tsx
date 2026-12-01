@@ -129,11 +129,8 @@ function RunningChapterText({
 
         return (
           <span key={verseNum} className="inline">
-            <sup className="text-[11px] font-sans font-semibold text-[var(--text-muted)] mr-1 tabular-nums select-none">
-              {verseNum}
-            </sup>
             {info && cat ? (
-              <span
+              <sup
                 role="button"
                 tabIndex={0}
                 onClick={() => onSelectAnnotation(info.primary)}
@@ -145,15 +142,20 @@ function RunningChapterText({
                 }}
                 title={`${cat.label}: ${info.primary.title}${crossRefHint} (clique para abrir)`}
                 style={{
+                  color: cat.color,
                   backgroundColor: cat.bgSubtle,
+                  borderColor: cat.borderSubtle,
                 }}
-                className="inline rounded-[3px] px-0.5 transition-colors hover:brightness-110 cursor-pointer"
+                className="inline text-[11px] font-sans font-bold px-1 py-0.5 mr-1 rounded border tabular-nums cursor-pointer hover:brightness-110 transition-all"
               >
-                {verseText}
-              </span>
+                {verseNum}
+              </sup>
             ) : (
-              <span>{verseText}</span>
+              <sup className="text-[11px] font-sans font-semibold text-[var(--text-muted)] mr-1 tabular-nums select-none">
+                {verseNum}
+              </sup>
             )}
+            <span>{verseText}</span>
             {idx < verses.length - 1 ? ' ' : ''}
           </span>
         );
