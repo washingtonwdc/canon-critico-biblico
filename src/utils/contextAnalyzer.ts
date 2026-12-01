@@ -42,7 +42,7 @@ const TOPIC_RULES: TopicRule[] = [
   },
   {
     topicLabel: 'Relatos da Criação (Gênesis 1 e 2)',
-    match: /\bcriacao\b|\badao\b|\beva\b|\bfirmamento\b|\bjardim\b|\beden\b/i,
+    match: /\bgenesis 1\b|\bgenesis 2\b|\bgn 1\b|\bgn 2\b|\badao\b|\beva\b|\bfirmamento\b|\bjardim do eden\b|\beden\b/i,
     historical:
       'A crítica literária identifica duas tradições independentes fundidas no início de Gênesis: a fonte Sacerdotal (P, Gn 1:1–2:3), cósmica e estruturada em sete dias com o termo Elohim; e a fonte Javista (J, Gn 2:4–25), mais antiga e antropomórfica, que usa YHWH Elohim e inverte a ordem de criação entre humanos e animais.',
     apologetic:
@@ -106,7 +106,7 @@ const TOPIC_RULES: TopicRule[] = [
   },
   {
     topicLabel: 'Natureza de Deus (Visão, Ira, Arrependimento e Mal)',
-    match: /\bdeus\b|\bonipot|\barrepend|\bira\b|\bmal\b|\bmente\b|\bluz\b|\btrevas\b|\bface a face\b|\bsarca\b|\btemer\b/i,
+    match: /\bonipot|\barrepend|\bira de deus\b|\bvisao de deus\b|\bver a deus\b|\bface a face\b|\bsarca\b|\bmente\b|\bninguem jamais viu\b/i,
     historical:
       'Textos hebraicos mais antigos empregam antropomorfismos vívidos (Deus caminhando no jardim, arrependendo-se, falando face a face e criando tanto o bem quanto a calamidade), enquanto escritos posteriores e neotestamentários adotam uma teologia mais transcendente e dualista.',
     apologetic:

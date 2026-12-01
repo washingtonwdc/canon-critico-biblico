@@ -731,7 +731,7 @@ export function BibleParallelReader({
                 <span className="block text-[11px] font-medium text-[var(--text-muted)]">
                   Cor de fundo da leitura
                 </span>
-                <div className="grid grid-cols-5 gap-1.5">
+                <div className="grid grid-cols-3 gap-1.5">
                   {(
                     Object.entries(READER_THEMES) as Array<
                       [ReaderThemeId, (typeof READER_THEMES)[ReaderThemeId]]
@@ -742,7 +742,7 @@ export function BibleParallelReader({
                       type="button"
                       onClick={() => setPrefs((p) => ({ ...p, theme: id }))}
                       title={t.label}
-                      className={`flex flex-col items-center gap-1 p-1.5 rounded-lg border text-[10px] transition-colors cursor-pointer ${
+                      className={`flex flex-col items-center gap-1 p-1.5 rounded-lg border text-[11px] transition-colors cursor-pointer ${
                         prefs.theme === id
                           ? 'border-[var(--accent-focus)] text-[var(--text-primary)] font-semibold'
                           : 'border-[var(--border-subtle)] text-[var(--text-muted)]'
@@ -753,7 +753,7 @@ export function BibleParallelReader({
                         style={{ background: t.swatch }}
                         aria-hidden="true"
                       />
-                      <span className="truncate w-full text-center">
+                      <span className="w-full text-center leading-tight">
                         {t.label}
                       </span>
                     </button>

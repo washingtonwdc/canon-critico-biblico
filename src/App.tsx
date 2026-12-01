@@ -29,6 +29,22 @@ type ActiveTab = 'arcos' | 'catalogo' | 'biblia' | 'estatisticas';
 
 const QUICK_SEARCHES = ['Dilúvio', 'Judas', 'Gênesis', 'Davi', 'Jesus', 'Moisés'];
 
+let entriesCachePromise: Promise<AnnotationEntry[]> | null = null;
+
+function loadEntriesOnce(): Promise<AnnotationEntry[]> {
+  if (!entriesCachePromise) {
+    const base = import.meta.env.BASE_URL ?? '/';
+    const url = `${base.endsWith('/') ? base : `${base}/`}data/entries.json`;
+    entriesCachePromise = fetch(url).then((res) => {
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      return res.json() as Promise<AnnotationEntry[]>;
+    });
+  }
+  return entriesCachePromise;
+}
+
 export function App() {
   const books = booksData as Book[];
   const [entries, setEntries] = useState<AnnotationEntry[]>([]);
@@ -37,16 +53,8 @@ export function App() {
 
   useEffect(() => {
     let active = true;
-    const base = import.meta.env.BASE_URL ?? '/';
-    const url = `${base.endsWith('/') ? base : `${base}/`}data/entries.json`;
 
-    fetch(url)
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-        return res.json() as Promise<AnnotationEntry[]>;
-      })
+    loadEntriesOnce()
       .then((data) => {
         if (!active) return;
         setEntries(data);
@@ -54,6 +62,7 @@ export function App() {
       })
       .catch(() => {
         if (!active) return;
+        entriesCachePromise = null;
         setEntriesError('Não foi possível carregar as anotações bíblicas.');
         setEntriesLoading(false);
       });
@@ -242,10 +251,11 @@ export function App() {
                   <input
                     ref={searchInputRef}
                     id="global-search"
-                    type="search"
+                    type="text"
+                    role="searchbox"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Buscar: Dilúvio, Judas, Gênesis, Davi..."
+                    placeholder="Buscar: Dilúvio, Judas, Gênesis..."
                     className="w-full pl-10 pr-16 py-1.5 sm:py-2 rounded-xl text-sm bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-strong)] focus:border-[var(--accent-focus)] transition-colors"
                   />
                   {query ? (
