@@ -1,5 +1,12 @@
 import { useMemo, useRef, useState } from 'react';
-import { Maximize2, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
+import {
+  GitCompareArrows,
+  Layers,
+  Maximize2,
+  RotateCcw,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
 import type { AnnotationEntry, Book } from '../types/bible';
 import { buildBookLayout, getPassageNormalizedX } from '../utils/bibleLayout';
@@ -15,13 +22,20 @@ interface ArcDiagramProps {
 }
 
 const SVG_WIDTH = 1200;
-const SVG_HEIGHT = 530;
+const SVG_HEIGHT = 550;
 const PADDING_X = 28;
 const PLOT_WIDTH = SVG_WIDTH - PADDING_X * 2;
 const BASELINE_Y = 415;
 
 interface HoverState {
   entry: AnnotationEntry;
+  clientX: number;
+  clientY: number;
+}
+
+interface BookHoverState {
+  book: Book;
+  count: number;
   clientX: number;
   clientY: number;
 }
@@ -36,11 +50,14 @@ export function ArcDiagram({
 }: ArcDiagramProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
-  const [panX, setPanX] = useState(0); // in SVG units
+  const [panX, setPanX] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const dragStartRef = useRef<{ x: number; panX: number; moved: boolean } | null>(null);
+
   const [hover, setHover] = useState<HoverState | null>(null);
-  const [hoveredBookId, setHoveredBookId] = useState<string | null>(null);
+  const [bookHover, setBookHover] = useState<BookHoverState | null>(null);
+  const [onlyCrossTestament, setOnlyCrossTestament] = useState(false);
+  const [hidePins, setHidePins] = useState(false);
 
   const { positions, byId } = useMemo(() => buildBookLayout(books), [books]);
 
@@ -49,53 +66,88 @@ export function ArcDiagram({
     [books]
   );
 
-  // Split NT boundary for subtle visual marker
+  // Count filtered entries per book for baseline density heatmap
+  const countsByBook = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const e of entries) {
+      const seen = new Set<string>();
+      for (const p of e.passages) {
+        if (!seen.has(p.bookId)) {
+          seen.add(p.bookId);
+          map[p.bookId] = (map[p.bookId] ?? 0) + 1;
+        }
+      }
+    }
+    return map;
+  }, [entries]);
+
+  const maxBookCount = useMemo(
+    () => Math.max(1, ...Object.values(countsByBook)),
+    [countsByBook]
+  );
+
   const ntStartNorm = byId['mat']?.xStart ?? 0.78;
   const ntBoundaryX = PADDING_X + ntStartNorm * PLOT_WIDTH;
 
-  const arcItems = useMemo(() => {
+  const { arcItems, totalArcsCount, totalPinsCount } = useMemo(() => {
     const items: Array<{
       entry: AnnotationEntry;
       xs: number[];
-      arcs: Array<{ d: string; x1: number; x2: number }>;
+      arcs: Array<{ d: string; x1: number; x2: number; isCross: boolean }>;
     }> = [];
     const seenPins = new Set<string>();
     const dedupPins = entries.length > 1500;
+    let arcsCount = 0;
+    let pinsCount = 0;
 
     for (const entry of entries) {
       const xs = entry.passages.map(
         (p) => PADDING_X + getPassageNormalizedX(p.bookId, p.chapter, byId) * PLOT_WIDTH
       );
 
-      const arcs: Array<{ d: string; x1: number; x2: number }> = [];
       if (xs.length >= 2) {
+        const anchorBook = booksById[entry.passages[0].bookId];
+        const arcs: Array<{ d: string; x1: number; x2: number; isCross: boolean }> = [];
         const anchorX = xs[0];
+
         for (let i = 1; i < xs.length; i++) {
+          const targetBook = booksById[entry.passages[i].bookId];
+          const isCross =
+            Boolean(anchorBook && targetBook) &&
+            anchorBook.testament !== targetBook.testament;
+          if (onlyCrossTestament && !isCross) continue;
+
           const targetX = xs[i];
           const dx = Math.abs(targetX - anchorX);
-          const arcHeight = Math.min(350, Math.max(28, dx * 0.48));
+          const arcHeight = Math.min(355, Math.max(30, dx * 0.49));
           const midX = (anchorX + targetX) / 2;
           const ctrlY = BASELINE_Y - arcHeight;
           arcs.push({
             x1: anchorX,
             x2: targetX,
+            isCross,
             d: `M ${anchorX.toFixed(1)} ${BASELINE_Y} Q ${midX.toFixed(1)} ${ctrlY.toFixed(1)} ${targetX.toFixed(1)} ${BASELINE_Y}`,
           });
         }
-        items.push({ entry, xs, arcs });
-      } else if (entry.passages[0]) {
+
+        if (arcs.length > 0) {
+          arcsCount += arcs.length;
+          items.push({ entry, xs, arcs });
+        }
+      } else if (!hidePins && !onlyCrossTestament && entry.passages[0]) {
         if (dedupPins) {
           const p = entry.passages[0];
           const key = `${entry.category}:${p.bookId}:${p.chapter}`;
           if (seenPins.has(key)) continue;
           seenPins.add(key);
         }
-        items.push({ entry, xs, arcs });
+        pinsCount++;
+        items.push({ entry, xs, arcs: [] });
       }
     }
 
-    return items;
-  }, [entries, byId]);
+    return { arcItems: items, totalArcsCount: arcsCount, totalPinsCount: pinsCount };
+  }, [entries, byId, booksById, onlyCrossTestament, hidePins]);
 
   const clampPan = (nextPanX: number, targetZoom: number) => {
     if (targetZoom <= 1) return 0;
@@ -125,7 +177,6 @@ export function ArcDiagram({
 
   const handlePointerDown = (e: React.PointerEvent) => {
     if (zoom <= 1) return;
-    // Do not hijack clicks on interactive arc/book buttons
     if ((e.target as HTMLElement).closest('[data-interactive="true"]')) return;
     setIsDragging(true);
     dragStartRef.current = { x: e.clientX, panX, moved: false };
@@ -146,40 +197,83 @@ export function ArcDiagram({
     dragStartRef.current = null;
   };
 
-  // Compute viewBox for crisp vector zoom without blurry raster scaling
   const viewWidth = SVG_WIDTH / zoom;
   const viewX = SVG_WIDTH / 2 - viewWidth / 2 - panX;
 
-  // Tooltip safe clamping relative to containerRef
   const tooltipStyle = useMemo(() => {
-    if (!hover || !containerRef.current) return undefined;
+    const active = hover ?? bookHover;
+    if (!active || !containerRef.current) return undefined;
     const rect = containerRef.current.getBoundingClientRect();
-    const relX = hover.clientX - rect.left;
-    const relY = hover.clientY - rect.top;
-    const tooltipW = 300;
-    const tooltipH = 128;
+    const relX = active.clientX - rect.left;
+    const relY = active.clientY - rect.top;
+    const tooltipW = hover ? 305 : 220;
+    const tooltipH = hover ? 128 : 88;
     const left = Math.max(12, Math.min(rect.width - tooltipW - 12, relX + 14));
     const top = Math.max(12, Math.min(rect.height - tooltipH - 12, relY - tooltipH - 12));
     return { left, top, width: tooltipW };
-  }, [hover]);
+  }, [hover, bookHover]);
 
   const activeId = hover?.entry.id ?? selectedEntryId;
+  const baseArcOpacity = totalArcsCount > 300 ? 0.24 : totalArcsCount > 80 ? 0.42 : 0.65;
 
   return (
     <section
       aria-label="Gráfico de Arcos Interativo das Escrituras"
       className="relative rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden"
     >
-      {/* Top toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50">
-        <div className="flex items-center gap-3 min-w-0">
+      {/* Top Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60">
+        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
           <span className="text-xs font-medium text-[var(--text-secondary)]">
-            Linha do Cânon: <strong className="text-[var(--text-primary)] tabular-nums">66</strong> livros e{' '}
-            <strong className="text-[var(--text-primary)] tabular-nums">1.189</strong> capítulos
+            <strong className="text-[var(--text-primary)] tabular-nums">66</strong> livros
+            {' · '}
+            <strong className="text-[var(--text-primary)] tabular-nums">
+              {totalArcsCount.toLocaleString('pt-BR')}
+            </strong>{' '}
+            arcos
+            {totalPinsCount > 0 && (
+              <>
+                {' · '}
+                <strong className="text-[var(--text-primary)] tabular-nums">
+                  {totalPinsCount.toLocaleString('pt-BR')}
+                </strong>{' '}
+                marcadores
+              </>
+            )}
           </span>
-          <span className="hidden sm:inline text-xs text-[var(--text-muted)]">
-            Passe o mouse sobre um arco para isolar e clique para comparar os versículos
-          </span>
+
+          {/* Graph mode toggles */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setOnlyCrossTestament((v) => !v)}
+              aria-pressed={onlyCrossTestament}
+              title="Mostrar apenas arcos que ligam o Antigo ao Novo Testamento"
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                onlyCrossTestament
+                  ? 'bg-amber-500/18 text-[var(--text-accent)] border-amber-500/45'
+                  : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
+              }`}
+            >
+              <GitCompareArrows className="w-3.5 h-3.5" aria-hidden="true" />
+              Apenas AT ↔ NT
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setHidePins((v) => !v)}
+              aria-pressed={hidePins}
+              title="Ocultar marcadores isolados para ver apenas os arcos"
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                hidePins
+                  ? 'bg-amber-500/18 text-[var(--text-accent)] border-amber-500/45'
+                  : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+              Somente arcos
+            </button>
+          </div>
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -242,9 +336,22 @@ export function ArcDiagram({
           role="img"
           aria-label="Gráfico de arcos conectando passagens bíblicas por livro e capítulo"
           viewBox={`${viewX} 0 ${viewWidth} ${SVG_HEIGHT}`}
-          className="w-full h-[340px] sm:h-[430px] lg:h-[490px] block"
+          className="w-full h-[350px] sm:h-[440px] lg:h-[500px] block"
           preserveAspectRatio="xMidYMid meet"
         >
+          {/* Subtle horizontal height guides */}
+          {[140, 275].map((gy) => (
+            <line
+              key={gy}
+              x1={PADDING_X}
+              y1={gy}
+              x2={SVG_WIDTH - PADDING_X}
+              y2={gy}
+              stroke="var(--border-subtle)"
+              strokeWidth={0.75 / Math.sqrt(zoom)}
+            />
+          ))}
+
           {/* Testament labels */}
           <text
             x={PADDING_X + (ntBoundaryX - PADDING_X) / 2}
@@ -272,20 +379,26 @@ export function ArcDiagram({
             x1={ntBoundaryX}
             y1={36}
             x2={ntBoundaryX}
-            y2={BASELINE_Y + 26}
+            y2={BASELINE_Y + 34}
             stroke="var(--border-strong)"
             strokeWidth={1 / Math.sqrt(zoom)}
             strokeDasharray="3 4"
           />
 
-          {/* Arcs layer */}
+          {/* Arcs & Pins layer */}
           <g>
             {arcItems.map(({ entry, xs, arcs }) => {
               const cat = CATEGORIES[entry.category];
               const isHighlighted = activeId === entry.id;
               const isDimmed = activeId !== null && !isHighlighted;
-              const baseOpacity = isHighlighted ? 1 : isDimmed ? 0.08 : 0.45;
-              const strokeW = (isHighlighted ? 2.6 : 1.25) / Math.sqrt(zoom);
+              const opacity = isHighlighted
+                ? 1
+                : isDimmed
+                  ? 0.06
+                  : arcs.length > 0
+                    ? baseArcOpacity
+                    : 0.45;
+              const strokeW = (isHighlighted ? 2.6 : 1.15) / Math.sqrt(zoom);
 
               return (
                 <g
@@ -293,12 +406,13 @@ export function ArcDiagram({
                   data-interactive="true"
                   className="cursor-pointer"
                   style={{
-                    opacity: baseOpacity,
+                    opacity,
                     transition: 'opacity 140ms ease',
                   }}
-                  onMouseEnter={(e) =>
-                    setHover({ entry, clientX: e.clientX, clientY: e.clientY })
-                  }
+                  onMouseEnter={(e) => {
+                    setBookHover(null);
+                    setHover({ entry, clientX: e.clientX, clientY: e.clientY });
+                  }}
                   onMouseMove={(e) =>
                     setHover({ entry, clientX: e.clientX, clientY: e.clientY })
                   }
@@ -307,12 +421,11 @@ export function ArcDiagram({
                 >
                   {arcs.map((arc, idx) => (
                     <g key={idx}>
-                      {/* Invisible wider hit target for effortless hovering */}
                       <path
                         d={arc.d}
                         fill="none"
                         stroke="transparent"
-                        strokeWidth={10 / Math.sqrt(zoom)}
+                        strokeWidth={9 / Math.sqrt(zoom)}
                       />
                       <path
                         d={arc.d}
@@ -324,27 +437,25 @@ export function ArcDiagram({
                     </g>
                   ))}
 
-                  {/* Single-passage stem markers for non-contradiction SAB items */}
                   {arcs.length === 0 && xs[0] !== undefined && (
                     <g>
                       <line
                         x1={xs[0]}
                         y1={BASELINE_Y}
                         x2={xs[0]}
-                        y2={BASELINE_Y - 24}
+                        y2={BASELINE_Y - 20}
                         stroke={cat.color}
-                        strokeWidth={(isHighlighted ? 2.4 : 1.4) / Math.sqrt(zoom)}
+                        strokeWidth={(isHighlighted ? 2.4 : 1.2) / Math.sqrt(zoom)}
                       />
                       <circle
                         cx={xs[0]}
-                        cy={BASELINE_Y - 24}
-                        r={(isHighlighted ? 5 : 3.2) / Math.sqrt(zoom)}
+                        cy={BASELINE_Y - 20}
+                        r={(isHighlighted ? 4.8 : 2.8) / Math.sqrt(zoom)}
                         fill={cat.color}
                       />
                     </g>
                   )}
 
-                  {/* Endpoint dots when highlighted */}
                   {isHighlighted &&
                     xs.map((x, idx) => (
                       <circle
@@ -362,16 +473,21 @@ export function ArcDiagram({
             })}
           </g>
 
-          {/* 66 Books baseline */}
+          {/* 66 Books baseline + density bars */}
           <g>
             {positions.map((pos, idx) => {
               const x = PADDING_X + pos.xStart * PLOT_WIDTH;
               const w = pos.width * PLOT_WIDTH;
               const isSelectedBook = selectedBookId === pos.book.id;
-              const isHoveredBook = hoveredBookId === pos.book.id;
+              const isHoveredBook = bookHover?.book.id === pos.book.id;
               const isAT = pos.book.testament === 'AT';
+              const bookCount = countsByBook[pos.book.id] ?? 0;
+              // Bar height proportional to density (8px min, 26px max)
+              const densityH =
+                bookCount > 0
+                  ? 8 + Math.round((bookCount / maxBookCount) * 18)
+                  : 6;
 
-              // Only show label when book has enough screen space to avoid overlap
               const screenWidthPx = w * zoom;
               const showLabel =
                 screenWidthPx >= 15 || isSelectedBook || isHoveredBook;
@@ -383,19 +499,36 @@ export function ArcDiagram({
                   key={pos.book.id}
                   data-interactive="true"
                   className="cursor-pointer"
-                  onMouseEnter={() => setHoveredBookId(pos.book.id)}
-                  onMouseLeave={() => setHoveredBookId(null)}
+                  onMouseEnter={(e) => {
+                    setHover(null);
+                    setBookHover({
+                      book: pos.book,
+                      count: bookCount,
+                      clientX: e.clientX,
+                      clientY: e.clientY,
+                    });
+                  }}
+                  onMouseMove={(e) =>
+                    setBookHover({
+                      book: pos.book,
+                      count: bookCount,
+                      clientX: e.clientX,
+                      clientY: e.clientY,
+                    })
+                  }
+                  onMouseLeave={() => setBookHover(null)}
                   onClick={() =>
                     onSelectBook(
                       selectedBookId === pos.book.id ? 'all' : pos.book.id
                     )
                   }
                 >
+                  {/* Base book bar */}
                   <rect
                     x={x + 0.4}
                     y={BASELINE_Y + 2}
                     width={Math.max(1, w - 0.8)}
-                    height={isSelectedBook || isHoveredBook ? 16 : 12}
+                    height={densityH}
                     rx={1.5}
                     fill={
                       isSelectedBook
@@ -415,9 +548,9 @@ export function ArcDiagram({
                   {showLabel && (
                     <text
                       x={x + w / 2}
-                      y={BASELINE_Y + 26}
+                      y={BASELINE_Y + 38}
                       textAnchor="end"
-                      transform={`rotate(-52 ${x + w / 2} ${BASELINE_Y + 26})`}
+                      transform={`rotate(-52 ${x + w / 2} ${BASELINE_Y + 38})`}
                       fill={
                         isSelectedBook || isHoveredBook
                           ? 'var(--text-primary)'
@@ -435,7 +568,7 @@ export function ArcDiagram({
           </g>
         </svg>
 
-        {/* Viewport-safe Floating Tooltip */}
+        {/* Viewport-safe Tooltip for Arcs */}
         {hover && tooltipStyle && (
           <div
             role="status"
@@ -468,13 +601,44 @@ export function ArcDiagram({
           </div>
         )}
 
-        {/* Mobile hint for zoom */}
-        {zoom === 1 && (
-          <div className="sm:hidden flex items-center justify-center gap-1.5 py-2 text-[11px] text-[var(--text-muted)] border-t border-[var(--border-subtle)]">
-            <Maximize2 className="w-3 h-3" aria-hidden="true" />
-            <span>Use os botões + / - acima para ampliar livros específicos</span>
+        {/* Viewport-safe Tooltip for Books */}
+        {!hover && bookHover && tooltipStyle && (
+          <div
+            role="status"
+            aria-live="off"
+            style={{
+              left: `${tooltipStyle.left}px`,
+              top: `${tooltipStyle.top}px`,
+              width: `${tooltipStyle.width}px`,
+            }}
+            className="pointer-events-none absolute z-20 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/95 backdrop-blur-md p-3 shadow-2xl"
+          >
+            <p className="text-xs font-bold text-[var(--text-primary)]">
+              {bookHover.book.name} ({bookHover.book.testament})
+            </p>
+            <p className="text-[11px] text-[var(--text-secondary)] mt-0.5 tabular-nums">
+              {bookHover.book.chapters} capítulos ·{' '}
+              <strong>{bookHover.count.toLocaleString('pt-BR')}</strong>{' '}
+              {bookHover.count === 1 ? 'anotação' : 'anotações'}
+            </p>
+            <p className="text-[10px] text-[var(--text-accent)] mt-1">
+              Clique para filtrar por este livro
+            </p>
           </div>
         )}
+      </div>
+
+      {/* Bottom Legend Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)]/40 text-[11px] text-[var(--text-muted)]">
+        <div className="flex flex-wrap items-center gap-4">
+          <span>Arcos: passagens conectadas</span>
+          <span>Barras inferiores: densidade por livro</span>
+          <span className="hidden sm:inline">Ctrl + Roda do mouse: zoom</span>
+        </div>
+        <div className="sm:hidden flex items-center gap-1">
+          <Maximize2 className="w-3 h-3" aria-hidden="true" />
+          <span>Use + / - acima para ampliar</span>
+        </div>
       </div>
     </section>
   );
