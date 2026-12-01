@@ -36,10 +36,16 @@ function verseMatchesRange(verseNum: number, verseSpec: string): boolean {
   return verseNum >= start && verseNum <= end;
 }
 
+interface VerseCrossRef {
+  entry: AnnotationEntry;
+  otherRefs: Array<{ ref: string; bookId: string; chapter: number }>;
+}
+
 function RunningChapterText({
   verses,
   bookId,
   chapter,
+  booksById,
   chapterAnnotations,
   onSelectAnnotation,
   mutedText = false,
@@ -47,14 +53,20 @@ function RunningChapterText({
   verses: string[];
   bookId: string;
   chapter: number;
+  booksById: Record<string, Book>;
   chapterAnnotations: AnnotationEntry[];
   onSelectAnnotation: (entry: AnnotationEntry) => void;
   mutedText?: boolean;
 }) {
-  const firstNoteByVerse = useMemo(() => {
-    const map = new Map<number, AnnotationEntry>();
+  // Map each verse to its primary note + study-Bible cross-references to other passages
+  const verseInfoMap = useMemo(() => {
+    const map = new Map<
+      number,
+      { primary: AnnotationEntry; crossRefs: VerseCrossRef[] }
+    >();
+
     for (let v = 1; v <= verses.length; v++) {
-      const match = chapterAnnotations.find((e) =>
+      const matching = chapterAnnotations.filter((e) =>
         e.passages.some(
           (p) =>
             p.bookId === bookId &&
@@ -62,32 +74,62 @@ function RunningChapterText({
             verseMatchesRange(v, p.verse)
         )
       );
-      if (match) map.set(v, match);
+      if (matching.length === 0) continue;
+
+      // Prioritize contradictions first so cross-references stand out
+      const sorted = [...matching].sort((a, b) =>
+        a.category === 'contradicoes' && b.category !== 'contradicoes'
+          ? -1
+          : a.category !== 'contradicoes' && b.category === 'contradicoes'
+            ? 1
+            : 0
+      );
+
+      const crossRefs: VerseCrossRef[] = [];
+      for (const entry of sorted) {
+        if (entry.passages.length < 2) continue;
+        const others = entry.passages
+          .filter((p) => !(p.bookId === bookId && p.chapter === chapter && verseMatchesRange(v, p.verse)))
+          .map((p) => {
+            const b = booksById[p.bookId];
+            return {
+              ref: b ? `${b.abbrev} ${p.chapter}:${p.verse}` : p.ref,
+              bookId: p.bookId,
+              chapter: p.chapter,
+            };
+          });
+        if (others.length > 0) {
+          crossRefs.push({ entry, otherRefs: others });
+        }
+      }
+
+      map.set(v, { primary: sorted[0], crossRefs });
     }
+
     return map;
-  }, [verses.length, chapterAnnotations, bookId, chapter]);
+  }, [verses.length, chapterAnnotations, bookId, chapter, booksById]);
 
   return (
     <p
-      className={`font-serif-verse text-[17.5px] sm:text-[18px] leading-[1.85] ${
+      className={`font-serif-verse text-[17.5px] sm:text-[18px] leading-[1.9] ${
         mutedText ? 'text-[var(--text-secondary)]' : 'text-[var(--text-primary)]'
       }`}
     >
       {verses.map((verseText, idx) => {
         const verseNum = idx + 1;
-        const note = firstNoteByVerse.get(verseNum);
-        const cat = note ? CATEGORIES[note.category] : null;
+        const info = verseInfoMap.get(verseNum);
+        const cat = info ? CATEGORIES[info.primary.category] : null;
 
         return (
           <span key={verseNum}>
             <sup className="text-[11px] font-sans font-semibold text-[var(--text-muted)] mr-1 tabular-nums select-none">
               {verseNum}
             </sup>
-            {note && cat ? (
+            {info && cat ? (
               <button
                 type="button"
-                onClick={() => onSelectAnnotation(note)}
-                title={`${cat.label}: ${note.title}`}
+                onClick={() => onSelectAnnotation(info.primary)}
+                title={`${cat.label}: ${info.primary.title}`}
                 style={{
                   borderBottom: `1.5px dotted ${cat.color}`,
                 }}
@@ -98,6 +140,25 @@ function RunningChapterText({
             ) : (
               <span>{verseText}</span>
             )}
+
+            {/* Inline study-Bible cross-reference tags to opposing/related verses */}
+            {info &&
+              info.crossRefs.slice(0, 2).map((cr) => (
+                <button
+                  key={cr.entry.id}
+                  type="button"
+                  onClick={() => onSelectAnnotation(cr.entry)}
+                  title={`Contradição: ${cr.entry.title} — clique para comparar`}
+                  className="inline-flex items-center gap-0.5 mx-1 px-1.5 py-0.5 align-baseline rounded text-[11px] font-sans font-medium bg-amber-500/15 text-[var(--text-accent)] border border-amber-500/35 hover:bg-amber-500/25 transition-colors cursor-pointer"
+                >
+                  <span aria-hidden="true">⇄</span>
+                  <span>{cr.otherRefs[0].ref}</span>
+                  {cr.otherRefs.length > 1 && (
+                    <span className="opacity-75">+{cr.otherRefs.length - 1}</span>
+                  )}
+                </button>
+              ))}
+
             {idx < verses.length - 1 ? ' ' : ''}
           </span>
         );
@@ -389,14 +450,14 @@ export function BibleParallelReader({
           {chapterAnnotations.length > 0
             ? `${chapterAnnotations.length} ${
                 chapterAnnotations.length === 1
-                  ? 'anotação crítica (clique nos trechos sublinhados)'
-                  : 'anotações críticas (clique nos trechos sublinhados)'
+                  ? 'anotação crítica com referências cruzadas'
+                  : 'anotações críticas com referências cruzadas'
               }`
             : 'Nenhuma anotação crítica catalogada neste capítulo'}
         </span>
       </div>
 
-      {/* Running Prose Reading Area (Texto Corrido) */}
+      {/* Running Prose Reading Area (Texto Corrido com Referências Cruzadas) */}
       {error ? (
         <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-6 text-sm text-[var(--text-primary)]">
           {error}
@@ -437,6 +498,7 @@ export function BibleParallelReader({
                   verses={leftVerses}
                   bookId={currentBook.id}
                   chapter={chapter}
+                  booksById={booksById}
                   chapterAnnotations={chapterAnnotations}
                   onSelectAnnotation={onSelectAnnotation}
                 />
@@ -449,6 +511,7 @@ export function BibleParallelReader({
                   verses={rightVerses}
                   bookId={currentBook.id}
                   chapter={chapter}
+                  booksById={booksById}
                   chapterAnnotations={chapterAnnotations}
                   onSelectAnnotation={onSelectAnnotation}
                   mutedText
@@ -457,31 +520,33 @@ export function BibleParallelReader({
             )}
           </div>
 
-          {/* Compact list of chapter annotations at footer */}
+          {/* Study-Bible Footnotes / Cross-References Index at Chapter Footer */}
           {chapterAnnotations.length > 0 && (
-            <div className="px-6 py-4 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium text-[var(--text-muted)] mr-1">
-                Anotações neste capítulo:
-              </span>
-              {chapterAnnotations.map((note) => {
-                const cat = CATEGORIES[note.category];
-                return (
-                  <button
-                    key={note.id}
-                    type="button"
-                    onClick={() => onSelectAnnotation(note)}
-                    style={{
-                      color: cat.color,
-                      backgroundColor: cat.bgSubtle,
-                      borderColor: cat.borderSubtle,
-                    }}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border hover:opacity-90 transition-opacity cursor-pointer"
-                  >
-                    <CategoryIcon category={note.category} className="w-3.5 h-3.5" />
-                    <span>{note.title}</span>
-                  </button>
-                );
-              })}
+            <div className="px-6 py-4 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 space-y-2.5">
+              <p className="text-xs font-semibold text-[var(--text-muted)]">
+                Notas e referências cruzadas em {currentBook.name} {chapter}
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                {chapterAnnotations.map((note) => {
+                  const cat = CATEGORIES[note.category];
+                  return (
+                    <button
+                      key={note.id}
+                      type="button"
+                      onClick={() => onSelectAnnotation(note)}
+                      style={{
+                        color: cat.color,
+                        backgroundColor: cat.bgSubtle,
+                        borderColor: cat.borderSubtle,
+                      }}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border hover:opacity-90 transition-opacity cursor-pointer"
+                    >
+                      <CategoryIcon category={note.category} className="w-3.5 h-3.5" />
+                      <span>{note.title}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>
