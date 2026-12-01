@@ -36,6 +36,76 @@ function verseMatchesRange(verseNum: number, verseSpec: string): boolean {
   return verseNum >= start && verseNum <= end;
 }
 
+function RunningChapterText({
+  verses,
+  bookId,
+  chapter,
+  chapterAnnotations,
+  onSelectAnnotation,
+  mutedText = false,
+}: {
+  verses: string[];
+  bookId: string;
+  chapter: number;
+  chapterAnnotations: AnnotationEntry[];
+  onSelectAnnotation: (entry: AnnotationEntry) => void;
+  mutedText?: boolean;
+}) {
+  const firstNoteByVerse = useMemo(() => {
+    const map = new Map<number, AnnotationEntry>();
+    for (let v = 1; v <= verses.length; v++) {
+      const match = chapterAnnotations.find((e) =>
+        e.passages.some(
+          (p) =>
+            p.bookId === bookId &&
+            p.chapter === chapter &&
+            verseMatchesRange(v, p.verse)
+        )
+      );
+      if (match) map.set(v, match);
+    }
+    return map;
+  }, [verses.length, chapterAnnotations, bookId, chapter]);
+
+  return (
+    <p
+      className={`font-serif-verse text-[17.5px] sm:text-[18px] leading-[1.85] ${
+        mutedText ? 'text-[var(--text-secondary)]' : 'text-[var(--text-primary)]'
+      }`}
+    >
+      {verses.map((verseText, idx) => {
+        const verseNum = idx + 1;
+        const note = firstNoteByVerse.get(verseNum);
+        const cat = note ? CATEGORIES[note.category] : null;
+
+        return (
+          <span key={verseNum}>
+            <sup className="text-[11px] font-sans font-semibold text-[var(--text-muted)] mr-1 tabular-nums select-none">
+              {verseNum}
+            </sup>
+            {note && cat ? (
+              <button
+                type="button"
+                onClick={() => onSelectAnnotation(note)}
+                title={`${cat.label}: ${note.title}`}
+                style={{
+                  borderBottom: `1.5px dotted ${cat.color}`,
+                }}
+                className="inline text-left hover:bg-amber-500/10 rounded-xs transition-colors cursor-pointer"
+              >
+                {verseText}
+              </button>
+            ) : (
+              <span>{verseText}</span>
+            )}
+            {idx < verses.length - 1 ? ' ' : ''}
+          </span>
+        );
+      })}
+    </p>
+  );
+}
+
 export function BibleParallelReader({
   books,
   entries,
@@ -128,29 +198,11 @@ export function BibleParallelReader({
     return getChapterVerses(bibles[rightVersion], currentBook.order, chapter);
   }, [bibles, rightVersion, currentBook.order, chapter]);
 
-  // Annotations matching this book & chapter
   const chapterAnnotations = useMemo(() => {
     return entries.filter((e) =>
       e.passages.some((p) => p.bookId === currentBook.id && p.chapter === chapter)
     );
   }, [entries, currentBook.id, chapter]);
-
-  const annotationsByVerse = useMemo(() => {
-    const map = new Map<number, AnnotationEntry[]>();
-    for (const entry of chapterAnnotations) {
-      for (const p of entry.passages) {
-        if (p.bookId !== currentBook.id || p.chapter !== chapter) continue;
-        const m = String(p.verse).match(/^(\d+)/);
-        const startV = m ? parseInt(m[1], 10) : 1;
-        const list = map.get(startV) ?? [];
-        if (!list.some((x) => x.id === entry.id)) {
-          list.push(entry);
-          map.set(startV, list);
-        }
-      }
-    }
-    return map;
-  }, [chapterAnnotations, currentBook.id, chapter]);
 
   const handleBookChange = (nextBookId: string) => {
     setBookId(nextBookId);
@@ -185,7 +237,6 @@ export function BibleParallelReader({
   };
 
   const isParallel = rightVersion !== 'none';
-  const maxVerses = Math.max(leftVerses.length, rightVerses.length);
 
   return (
     <section
@@ -194,7 +245,6 @@ export function BibleParallelReader({
     >
       {/* Bible.com-inspired Control Bar */}
       <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        {/* Book & Chapter Navigation */}
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1.5 mr-1">
             <BookOpen className="w-4 h-4 text-[var(--text-accent)]" aria-hidden="true" />
@@ -275,7 +325,6 @@ export function BibleParallelReader({
           </div>
         </div>
 
-        {/* Parallel Version Selectors */}
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1.5">
             <Columns2 className="w-4 h-4 text-[var(--text-muted)]" aria-hidden="true" />
@@ -331,7 +380,7 @@ export function BibleParallelReader({
         </div>
       </div>
 
-      {/* Chapter Title & Annotation Count */}
+      {/* Chapter Title */}
       <div className="flex flex-wrap items-baseline justify-between gap-2 px-1">
         <h2 className="font-display-serif text-2xl sm:text-3xl font-medium text-[var(--text-primary)]">
           {currentBook.name} {chapter}
@@ -340,14 +389,14 @@ export function BibleParallelReader({
           {chapterAnnotations.length > 0
             ? `${chapterAnnotations.length} ${
                 chapterAnnotations.length === 1
-                  ? 'anotação crítica neste capítulo'
-                  : 'anotações críticas neste capítulo'
+                  ? 'anotação crítica (clique nos trechos sublinhados)'
+                  : 'anotações críticas (clique nos trechos sublinhados)'
               }`
             : 'Nenhuma anotação crítica catalogada neste capítulo'}
         </span>
       </div>
 
-      {/* Reading Area */}
+      {/* Running Prose Reading Area (Texto Corrido) */}
       {error ? (
         <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-6 text-sm text-[var(--text-primary)]">
           {error}
@@ -358,104 +407,83 @@ export function BibleParallelReader({
         </div>
       ) : (
         <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 overflow-hidden">
-          {/* Column Headers in Parallel Mode */}
           {isParallel && (
             <div className="grid grid-cols-1 md:grid-cols-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/80">
-              <div className="px-5 py-2.5 text-xs font-semibold text-[var(--text-accent)]">
+              <div className="px-6 py-2.5 text-xs font-semibold text-[var(--text-accent)]">
                 {BIBLE_VERSIONS[leftVersion].code} —{' '}
                 {BIBLE_VERSIONS[leftVersion].name}
               </div>
-              <div className="px-5 py-2.5 text-xs font-semibold text-[var(--text-accent-sky)] md:border-l md:border-[var(--border-subtle)]">
+              <div className="px-6 py-2.5 text-xs font-semibold text-[var(--text-accent-sky)] md:border-l md:border-[var(--border-subtle)]">
                 {BIBLE_VERSIONS[rightVersion].code} —{' '}
                 {BIBLE_VERSIONS[rightVersion].name}
               </div>
             </div>
           )}
 
-          {/* Verse-by-Verse Rows */}
-          <div className="divide-y divide-[var(--border-subtle)]">
-            {Array.from({ length: maxVerses }, (_, idx) => {
-              const verseNum = idx + 1;
-              const textLeft = leftVerses[idx] ?? '';
-              const textRight = rightVerses[idx] ?? '';
-              const verseNotes = annotationsByVerse.get(verseNum) ?? [];
-              const isHighlightedRow = chapterAnnotations.some((e) =>
-                e.passages.some(
-                  (p) =>
-                    p.bookId === currentBook.id &&
-                    p.chapter === chapter &&
-                    verseMatchesRange(verseNum, p.verse)
-                )
-              );
+          <div
+            className={`grid ${
+              isParallel ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'
+            }`}
+          >
+            <article className="px-6 sm:px-8 py-6 sm:py-8">
+              <div className={isParallel ? '' : 'max-w-3xl mx-auto'}>
+                {!isParallel && (
+                  <p className="text-xs font-semibold text-[var(--text-accent)] mb-4">
+                    {BIBLE_VERSIONS[leftVersion].code} —{' '}
+                    {BIBLE_VERSIONS[leftVersion].name}
+                  </p>
+                )}
+                <RunningChapterText
+                  verses={leftVerses}
+                  bookId={currentBook.id}
+                  chapter={chapter}
+                  chapterAnnotations={chapterAnnotations}
+                  onSelectAnnotation={onSelectAnnotation}
+                />
+              </div>
+            </article>
 
-              return (
-                <div
-                  key={verseNum}
-                  className={`transition-colors ${
-                    isHighlightedRow ? 'bg-amber-500/[0.04]' : ''
-                  }`}
-                >
-                  <div
-                    className={`grid ${
-                      isParallel
-                        ? 'grid-cols-1 md:grid-cols-2'
-                        : 'grid-cols-1 max-w-3xl mx-auto'
-                    }`}
-                  >
-                    {/* Left Version */}
-                    <div className="px-5 py-3.5">
-                      <p className="font-serif-verse text-[17px] leading-relaxed text-[var(--text-primary)]">
-                        <sup className="text-[11px] font-sans font-semibold text-[var(--text-muted)] mr-1.5 tabular-nums select-none">
-                          {verseNum}
-                        </sup>
-                        {textLeft}
-                      </p>
-                    </div>
-
-                    {/* Right Version (Parallel) */}
-                    {isParallel && (
-                      <div className="px-5 py-3.5 md:border-l md:border-[var(--border-subtle)] bg-[var(--bg-surface)]/25">
-                        <p className="font-serif-verse text-[17px] leading-relaxed text-[var(--text-secondary)]">
-                          <sup className="text-[11px] font-sans font-semibold text-[var(--text-muted)] mr-1.5 tabular-nums select-none">
-                            {verseNum}
-                          </sup>
-                          {textRight}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Annotation Pills for this verse */}
-                  {verseNotes.length > 0 && (
-                    <div className="px-5 pb-3 flex flex-wrap items-center gap-2">
-                      {verseNotes.map((note) => {
-                        const cat = CATEGORIES[note.category];
-                        return (
-                          <button
-                            key={note.id}
-                            type="button"
-                            onClick={() => onSelectAnnotation(note)}
-                            style={{
-                              color: cat.color,
-                              backgroundColor: cat.bgSubtle,
-                              borderColor: cat.borderSubtle,
-                            }}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border hover:opacity-90 transition-opacity cursor-pointer"
-                          >
-                            <CategoryIcon
-                              category={note.category}
-                              className="w-3.5 h-3.5"
-                            />
-                            <span>{note.title}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+            {isParallel && (
+              <article className="px-6 sm:px-8 py-6 sm:py-8 border-t md:border-t-0 md:border-l border-[var(--border-subtle)] bg-[var(--bg-surface)]/25">
+                <RunningChapterText
+                  verses={rightVerses}
+                  bookId={currentBook.id}
+                  chapter={chapter}
+                  chapterAnnotations={chapterAnnotations}
+                  onSelectAnnotation={onSelectAnnotation}
+                  mutedText
+                />
+              </article>
+            )}
           </div>
+
+          {/* Compact list of chapter annotations at footer */}
+          {chapterAnnotations.length > 0 && (
+            <div className="px-6 py-4 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 flex flex-wrap items-center gap-2">
+              <span className="text-xs font-medium text-[var(--text-muted)] mr-1">
+                Anotações neste capítulo:
+              </span>
+              {chapterAnnotations.map((note) => {
+                const cat = CATEGORIES[note.category];
+                return (
+                  <button
+                    key={note.id}
+                    type="button"
+                    onClick={() => onSelectAnnotation(note)}
+                    style={{
+                      color: cat.color,
+                      backgroundColor: cat.bgSubtle,
+                      borderColor: cat.borderSubtle,
+                    }}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border hover:opacity-90 transition-opacity cursor-pointer"
+                  >
+                    <CategoryIcon category={note.category} className="w-3.5 h-3.5" />
+                    <span>{note.title}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
     </section>
