@@ -22,10 +22,10 @@ interface ArcDiagramProps {
 }
 
 const SVG_WIDTH = 1200;
-const SVG_HEIGHT = 550;
+const SVG_HEIGHT = 435;
 const PADDING_X = 28;
 const PLOT_WIDTH = SVG_WIDTH - PADDING_X * 2;
-const BASELINE_Y = 415;
+const BASELINE_Y = 325;
 
 interface HoverState {
   entry: AnnotationEntry;
@@ -119,7 +119,7 @@ export function ArcDiagram({
 
           const targetX = xs[i];
           const dx = Math.abs(targetX - anchorX);
-          const arcHeight = Math.min(355, Math.max(30, dx * 0.49));
+          const arcHeight = Math.min(282, Math.max(26, dx * 0.40));
           const midX = (anchorX + targetX) / 2;
           const ctrlY = BASELINE_Y - arcHeight;
           arcs.push({
@@ -336,11 +336,11 @@ export function ArcDiagram({
           role="img"
           aria-label="Gráfico de arcos conectando passagens bíblicas por livro e capítulo"
           viewBox={`${viewX} 0 ${viewWidth} ${SVG_HEIGHT}`}
-          className="w-full h-[350px] sm:h-[440px] lg:h-[500px] block"
+          className="w-full h-[270px] sm:h-[330px] lg:h-[380px] block"
           preserveAspectRatio="xMidYMid meet"
         >
           {/* Subtle horizontal height guides */}
-          {[140, 275].map((gy) => (
+          {[110, 215].map((gy) => (
             <line
               key={gy}
               x1={PADDING_X}
