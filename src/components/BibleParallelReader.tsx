@@ -25,6 +25,7 @@ interface BibleParallelReaderProps {
   initialChapter?: number;
   initialLeftVersion?: BibleVersionId;
   initialRightVersion?: BibleVersionId | 'none';
+  initialVerse?: string;
   onSelectAnnotation: (entry: AnnotationEntry) => void;
 }
 
@@ -47,7 +48,9 @@ function RunningChapterText({
   chapter,
   booksById,
   chapterAnnotations,
-  onSelectAnnotation,
+  highlightedVerseSpec,
+  highlightTick,
+  onSelectVerseNote,
   mutedText = false,
 }: {
   verses: string[];
@@ -55,7 +58,9 @@ function RunningChapterText({
   chapter: number;
   booksById: Record<string, Book>;
   chapterAnnotations: AnnotationEntry[];
-  onSelectAnnotation: (entry: AnnotationEntry) => void;
+  highlightedVerseSpec: string | null;
+  highlightTick: number;
+  onSelectVerseNote: (entry: AnnotationEntry, verseNum: number) => void;
   mutedText?: boolean;
 }) {
   // Map each verse to its primary note + study-Bible cross-references to other passages
@@ -127,17 +132,21 @@ function RunningChapterText({
                 .join(', ')}`
             : '';
 
+        const isTempHighlighted =
+          highlightedVerseSpec !== null &&
+          verseMatchesRange(verseNum, highlightedVerseSpec);
+
         return (
           <span key={verseNum} className="inline">
             {info && cat ? (
               <sup
                 role="button"
                 tabIndex={0}
-                onClick={() => onSelectAnnotation(info.primary)}
+                onClick={() => onSelectVerseNote(info.primary, verseNum)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    onSelectAnnotation(info.primary);
+                    onSelectVerseNote(info.primary, verseNum);
                   }
                 }}
                 title={`${cat.label}: ${info.primary.title}${crossRefHint} (clique para abrir)`}
@@ -155,7 +164,12 @@ function RunningChapterText({
                 {verseNum}
               </sup>
             )}
-            <span>{verseText}</span>
+            <span
+              key={isTempHighlighted ? `hl-${verseNum}-${highlightTick}` : `txt-${verseNum}`}
+              className={isTempHighlighted ? 'verse-temp-highlight' : undefined}
+            >
+              {verseText}
+            </span>
             {idx < verses.length - 1 ? ' ' : ''}
           </span>
         );
@@ -171,6 +185,7 @@ export function BibleParallelReader({
   initialChapter,
   initialLeftVersion,
   initialRightVersion,
+  initialVerse,
   onSelectAnnotation,
 }: BibleParallelReaderProps) {
   const [bookId, setBookId] = useState(
@@ -183,6 +198,24 @@ export function BibleParallelReader({
   const [rightVersion, setRightVersion] = useState<BibleVersionId | 'none'>(
     initialRightVersion ?? 'none'
   );
+
+  const [highlightState, setHighlightState] = useState<{
+    spec: string | null;
+    tick: number;
+  }>(() => ({ spec: initialVerse ?? null, tick: initialVerse ? 1 : 0 }));
+
+  useEffect(() => {
+    if (!highlightState.spec) return;
+    const timer = window.setTimeout(() => {
+      setHighlightState((prev) => ({ ...prev, spec: null }));
+    }, 30000);
+    return () => window.clearTimeout(timer);
+  }, [highlightState]);
+
+  const handleSelectVerseNote = (entry: AnnotationEntry, verseNum: number) => {
+    setHighlightState({ spec: String(verseNum), tick: Date.now() });
+    onSelectAnnotation(entry);
+  };
 
   const [bibles, setBibles] = useState<
     Partial<Record<BibleVersionId, RawBibleBook[]>>
@@ -483,7 +516,9 @@ export function BibleParallelReader({
                   chapter={chapter}
                   booksById={booksById}
                   chapterAnnotations={chapterAnnotations}
-                  onSelectAnnotation={onSelectAnnotation}
+                  highlightedVerseSpec={highlightState.spec}
+                  highlightTick={highlightState.tick}
+                  onSelectVerseNote={handleSelectVerseNote}
                 />
               </div>
             </article>
@@ -496,7 +531,9 @@ export function BibleParallelReader({
                   chapter={chapter}
                   booksById={booksById}
                   chapterAnnotations={chapterAnnotations}
-                  onSelectAnnotation={onSelectAnnotation}
+                  highlightedVerseSpec={highlightState.spec}
+                  highlightTick={highlightState.tick}
+                  onSelectVerseNote={handleSelectVerseNote}
                   mutedText
                 />
               </article>

@@ -36,7 +36,8 @@ interface ComparisonDrawerProps {
     bookId: string,
     chapter: number,
     v1: BibleVersionId,
-    v2: BibleVersionId | 'none'
+    v2: BibleVersionId | 'none',
+    verse?: string
   ) => void;
 }
 
@@ -370,7 +371,8 @@ export function ComparisonDrawer({
                               passage.bookId,
                               passage.chapter,
                               primaryVersion,
-                              parallelVersion
+                              parallelVersion,
+                              passage.verse
                             );
                             dialogRef.current?.close();
                           }}

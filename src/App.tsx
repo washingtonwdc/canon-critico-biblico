@@ -47,6 +47,7 @@ export function App() {
     chapter: number;
     v1: BibleVersionId;
     v2: BibleVersionId | 'none';
+    verse?: string;
   } | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
@@ -608,7 +609,7 @@ export function App() {
           <BibleParallelReader
             key={
               readerTarget
-                ? `${readerTarget.bookId}-${readerTarget.chapter}-${readerTarget.v1}-${readerTarget.v2}`
+                ? `${readerTarget.bookId}-${readerTarget.chapter}-${readerTarget.v1}-${readerTarget.v2}-${readerTarget.verse ?? ''}`
                 : 'default'
             }
             books={books}
@@ -617,6 +618,7 @@ export function App() {
             initialChapter={readerTarget?.chapter}
             initialLeftVersion={readerTarget?.v1}
             initialRightVersion={readerTarget?.v2}
+            initialVerse={readerTarget?.verse}
             onSelectAnnotation={(entry) => setSelectedEntryId(entry.id)}
           />
         )}
@@ -691,12 +693,13 @@ export function App() {
           }
         }}
         onSelectTag={(tag) => setQuery(tag)}
-        onOpenChapter={(targetBookId, targetChapter, v1, v2) => {
+        onOpenChapter={(targetBookId, targetChapter, v1, v2, verse) => {
           setReaderTarget({
             bookId: targetBookId,
             chapter: targetChapter,
             v1,
             v2,
+            verse,
           });
           setActiveTab('biblia');
           window.scrollTo({ top: 0, behavior: 'smooth' });

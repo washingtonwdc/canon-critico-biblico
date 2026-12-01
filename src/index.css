@@ -71,6 +71,37 @@
 
   --scrollbar-track: #ebe5d8;
   --scrollbar-thumb: #b4ab99;
+
+  --highlight-oval-bg: rgba(203, 213, 225, 0.55);
+  --highlight-oval-ring: rgba(148, 163, 184, 0.5);
+}
+
+:root:not([data-mode="light"]) {
+  --highlight-oval-bg: rgba(226, 232, 240, 0.2);
+  --highlight-oval-ring: rgba(226, 232, 240, 0.28);
+}
+
+@keyframes verse-oval-fade {
+  0% {
+    background-color: var(--highlight-oval-bg);
+    box-shadow: 0 0 0 2px var(--highlight-oval-ring);
+  }
+  75% {
+    background-color: var(--highlight-oval-bg);
+    box-shadow: 0 0 0 2px var(--highlight-oval-ring);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.verse-temp-highlight {
+  border-radius: 9999px;
+  padding: 0.08rem 0.45rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  animation: verse-oval-fade 30s ease-out forwards;
 }
 
 @supports not (scrollbar-color: auto) {
