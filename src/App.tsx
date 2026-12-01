@@ -606,6 +606,11 @@ export function App() {
         {/* Tab Panel: Bíblia Paralela */}
         {activeTab === 'biblia' && (
           <BibleParallelReader
+            key={
+              readerTarget
+                ? `${readerTarget.bookId}-${readerTarget.chapter}-${readerTarget.v1}-${readerTarget.v2}`
+                : 'default'
+            }
             books={books}
             entries={entries}
             initialBookId={readerTarget?.bookId ?? bookId}

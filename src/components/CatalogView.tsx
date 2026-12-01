@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ArrowLeftRight, BookOpen, ChevronDown, ChevronRight } from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
 import type { AnnotationEntry, Book } from '../types/bible';
@@ -22,11 +22,12 @@ export function CatalogView({
   onSelectEntry,
   onResetFilters,
 }: CatalogViewProps) {
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [pagination, setPagination] = useState<{
+    source: AnnotationEntry[];
+    count: number;
+  }>({ source: entries, count: PAGE_SIZE });
 
-  useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
-  }, [entries]);
+  const visibleCount = pagination.source === entries ? pagination.count : PAGE_SIZE;
 
   if (entries.length === 0) {
     return (
@@ -143,7 +144,9 @@ export function CatalogView({
           </p>
           <button
             type="button"
-            onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+            onClick={() =>
+              setPagination({ source: entries, count: visibleCount + PAGE_SIZE })
+            }
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
           >
             <ChevronDown className="w-4 h-4" aria-hidden="true" />

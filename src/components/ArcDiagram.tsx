@@ -29,15 +29,19 @@ const BASELINE_Y = 325;
 
 interface HoverState {
   entry: AnnotationEntry;
-  clientX: number;
-  clientY: number;
+  relX: number;
+  relY: number;
+  containerW: number;
+  containerH: number;
 }
 
 interface BookHoverState {
   book: Book;
   count: number;
-  clientX: number;
-  clientY: number;
+  relX: number;
+  relY: number;
+  containerW: number;
+  containerH: number;
 }
 
 function getDefaultViewY(zoom: number): number {
@@ -247,16 +251,24 @@ export function ArcDiagram({
   const viewWidth = SVG_WIDTH / zoom;
   const viewHeight = SVG_HEIGHT / zoom;
 
+  const getRelativeCoords = (clientX: number, clientY: number) => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return { relX: 0, relY: 0, containerW: 800, containerH: 400 };
+    return {
+      relX: clientX - rect.left,
+      relY: clientY - rect.top,
+      containerW: rect.width,
+      containerH: rect.height,
+    };
+  };
+
   const tooltipStyle = useMemo(() => {
     const active = hover ?? bookHover;
-    if (!active || !containerRef.current) return undefined;
-    const rect = containerRef.current.getBoundingClientRect();
-    const relX = active.clientX - rect.left;
-    const relY = active.clientY - rect.top;
+    if (!active) return undefined;
     const tooltipW = hover ? 305 : 220;
     const tooltipH = hover ? 128 : 88;
-    const left = Math.max(12, Math.min(rect.width - tooltipW - 12, relX + 14));
-    const top = Math.max(12, Math.min(rect.height - tooltipH - 12, relY - tooltipH - 12));
+    const left = Math.max(12, Math.min(active.containerW - tooltipW - 12, active.relX + 14));
+    const top = Math.max(12, Math.min(active.containerH - tooltipH - 12, active.relY - tooltipH - 12));
     return { left, top, width: tooltipW };
   }, [hover, bookHover]);
 
@@ -458,10 +470,10 @@ export function ArcDiagram({
                   }}
                   onMouseEnter={(e) => {
                     setBookHover(null);
-                    setHover({ entry, clientX: e.clientX, clientY: e.clientY });
+                    setHover({ entry, ...getRelativeCoords(e.clientX, e.clientY) });
                   }}
                   onMouseMove={(e) =>
-                    setHover({ entry, clientX: e.clientX, clientY: e.clientY })
+                    setHover({ entry, ...getRelativeCoords(e.clientX, e.clientY) })
                   }
                   onMouseLeave={() => setHover(null)}
                   onClick={() => onSelectEntry(entry)}
@@ -549,16 +561,14 @@ export function ArcDiagram({
                     setBookHover({
                       book: pos.book,
                       count: bookCount,
-                      clientX: e.clientX,
-                      clientY: e.clientY,
+                      ...getRelativeCoords(e.clientX, e.clientY),
                     });
                   }}
                   onMouseMove={(e) =>
                     setBookHover({
                       book: pos.book,
                       count: bookCount,
-                      clientX: e.clientX,
-                      clientY: e.clientY,
+                      ...getRelativeCoords(e.clientX, e.clientY),
                     })
                   }
                   onMouseLeave={() => setBookHover(null)}

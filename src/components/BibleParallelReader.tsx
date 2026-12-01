@@ -187,7 +187,6 @@ export function BibleParallelReader({
   const [bibles, setBibles] = useState<
     Partial<Record<BibleVersionId, RawBibleBook[]>>
   >({});
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const booksById = useMemo(
@@ -198,27 +197,11 @@ export function BibleParallelReader({
   const currentBook = booksById[bookId] ?? books[0];
 
   useEffect(() => {
-    if (initialBookId && initialBookId !== 'all' && booksById[initialBookId]) {
-      setBookId(initialBookId);
-      setChapter(
-        initialChapter
-          ? Math.max(1, Math.min(initialChapter, booksById[initialBookId].chapters))
-          : 1
-      );
-    }
-    if (initialLeftVersion) setLeftVersion(initialLeftVersion);
-    if (initialRightVersion) setRightVersion(initialRightVersion);
-  }, [initialBookId, initialChapter, initialLeftVersion, initialRightVersion, booksById]);
-
-  useEffect(() => {
     let cancelled = false;
     const needed: BibleVersionId[] =
       rightVersion !== 'none' && rightVersion !== leftVersion
         ? [leftVersion, rightVersion]
         : [leftVersion];
-
-    setLoading(true);
-    setError(null);
 
     Promise.all(
       needed.map(async (v) => {
@@ -228,23 +211,26 @@ export function BibleParallelReader({
     )
       .then((loaded) => {
         if (cancelled) return;
+        setError(null);
         setBibles((prev) => {
           const next = { ...prev };
           for (const [v, data] of loaded) next[v] = data;
           return next;
         });
-        setLoading(false);
       })
       .catch((err) => {
         if (cancelled) return;
         setError(err instanceof Error ? err.message : 'Erro ao carregar Bíblia');
-        setLoading(false);
       });
 
     return () => {
       cancelled = true;
     };
   }, [leftVersion, rightVersion]);
+
+  const loading =
+    !bibles[leftVersion] ||
+    (rightVersion !== 'none' && !bibles[rightVersion]);
 
   const leftVerses = useMemo(
     () => getChapterVerses(bibles[leftVersion], currentBook.order, chapter),
