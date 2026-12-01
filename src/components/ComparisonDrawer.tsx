@@ -128,7 +128,7 @@ export function ComparisonDrawer({
   const pressedOutsideRef = useRef(false);
 
   const [primaryVersion, setPrimaryVersion] = useState<BibleVersionId>('nvi');
-  const [parallelVersion, setParallelVersion] = useState<BibleVersionId | 'none'>('acf');
+  const [parallelVersion, setParallelVersion] = useState<BibleVersionId | 'none'>('none');
   const [loadedBibles, setLoadedBibles] = useState<
     Partial<Record<BibleVersionId, RawBibleBook[]>>
   >({});

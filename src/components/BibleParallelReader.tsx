@@ -184,7 +184,7 @@ export function BibleParallelReader({
     initialLeftVersion ?? 'nvi'
   );
   const [rightVersion, setRightVersion] = useState<BibleVersionId | 'none'>(
-    initialRightVersion ?? 'acf'
+    initialRightVersion ?? 'none'
   );
 
   const [bibles, setBibles] = useState<
