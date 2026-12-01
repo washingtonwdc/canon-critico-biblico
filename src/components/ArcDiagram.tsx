@@ -22,7 +22,7 @@ interface ArcDiagramProps {
 }
 
 const SVG_WIDTH = 1200;
-const SVG_HEIGHT = 435;
+const SVG_HEIGHT = 475;
 const PADDING_X = 28;
 const PLOT_WIDTH = SVG_WIDTH - PADDING_X * 2;
 const BASELINE_Y = 325;
@@ -358,7 +358,7 @@ export function ArcDiagram({
             y={26}
             textAnchor="middle"
             fill="var(--text-muted)"
-            fontSize={11.5 / Math.sqrt(zoom)}
+            fontSize={12 / Math.sqrt(zoom)}
             fontWeight="500"
           >
             Antigo Testamento (39 livros)
@@ -368,7 +368,7 @@ export function ArcDiagram({
             y={26}
             textAnchor="middle"
             fill="var(--text-muted)"
-            fontSize={11.5 / Math.sqrt(zoom)}
+            fontSize={12 / Math.sqrt(zoom)}
             fontWeight="500"
           >
             Novo Testamento (27 livros)
@@ -490,9 +490,8 @@ export function ArcDiagram({
 
               const screenWidthPx = w * zoom;
               const showLabel =
-                screenWidthPx >= 15 || isSelectedBook || isHoveredBook;
-              const labelText =
-                screenWidthPx >= 42 ? pos.book.name : pos.book.abbrev;
+                screenWidthPx >= 20 || isSelectedBook || isHoveredBook;
+              const labelText = pos.book.name;
 
               return (
                 <g
@@ -556,7 +555,7 @@ export function ArcDiagram({
                           ? 'var(--text-primary)'
                           : 'var(--text-secondary)'
                       }
-                      fontSize={9.5 / Math.sqrt(zoom)}
+                      fontSize={12 / Math.sqrt(zoom)}
                       fontWeight={isSelectedBook ? '700' : '500'}
                     >
                       {labelText}
