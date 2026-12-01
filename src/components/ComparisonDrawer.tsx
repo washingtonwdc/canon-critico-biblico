@@ -463,8 +463,8 @@ export function ComparisonDrawer({
               })}
             </div>
 
-            {/* Collapsible Historical Context & Apologetic Counterpoint */}
-            <details className="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60">
+            {/* Historical Context & Apologetic Counterpoint (open by default, collapsible) */}
+            <details open className="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60">
               <summary className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 text-sm font-semibold text-[var(--text-primary)] cursor-pointer select-none list-none">
                 <span>Contexto histórico e visão apologética</span>
                 <ChevronDown
