@@ -111,7 +111,7 @@ function RunningChapterText({
 
   return (
     <p
-      className={`font-serif-verse text-[17.5px] sm:text-[18px] leading-[1.9] ${
+      className={`font-serif-verse text-[17.5px] sm:text-[18.5px] leading-[1.85] ${
         mutedText ? 'text-[var(--text-secondary)]' : 'text-[var(--text-primary)]'
       }`}
     >
@@ -119,46 +119,41 @@ function RunningChapterText({
         const verseNum = idx + 1;
         const info = verseInfoMap.get(verseNum);
         const cat = info ? CATEGORIES[info.primary.category] : null;
+        const crossRefHint =
+          info && info.crossRefs.length > 0
+            ? ` · Ref: ${info.crossRefs
+                .slice(0, 2)
+                .map((c) => c.otherRefs[0].ref)
+                .join(', ')}`
+            : '';
 
         return (
-          <span key={verseNum}>
+          <span key={verseNum} className="inline">
             <sup className="text-[11px] font-sans font-semibold text-[var(--text-muted)] mr-1 tabular-nums select-none">
               {verseNum}
             </sup>
             {info && cat ? (
-              <button
-                type="button"
+              <span
+                role="button"
+                tabIndex={0}
                 onClick={() => onSelectAnnotation(info.primary)}
-                title={`${cat.label}: ${info.primary.title}`}
-                style={{
-                  borderBottom: `1.5px dotted ${cat.color}`,
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectAnnotation(info.primary);
+                  }
                 }}
-                className="inline text-left hover:bg-amber-500/10 rounded-xs transition-colors cursor-pointer"
+                title={`${cat.label}: ${info.primary.title}${crossRefHint} (clique para abrir)`}
+                style={{
+                  backgroundColor: cat.bgSubtle,
+                }}
+                className="inline rounded-[3px] px-0.5 transition-colors hover:brightness-110 cursor-pointer"
               >
                 {verseText}
-              </button>
+              </span>
             ) : (
               <span>{verseText}</span>
             )}
-
-            {/* Inline study-Bible cross-reference tags to opposing/related verses */}
-            {info &&
-              info.crossRefs.slice(0, 2).map((cr) => (
-                <button
-                  key={cr.entry.id}
-                  type="button"
-                  onClick={() => onSelectAnnotation(cr.entry)}
-                  title={`Contradição: ${cr.entry.title} — clique para comparar`}
-                  className="inline-flex items-center gap-0.5 mx-1 px-1.5 py-0.5 align-baseline rounded text-[11px] font-sans font-medium bg-amber-500/15 text-[var(--text-accent)] border border-amber-500/35 hover:bg-amber-500/25 transition-colors cursor-pointer"
-                >
-                  <span aria-hidden="true">⇄</span>
-                  <span>{cr.otherRefs[0].ref}</span>
-                  {cr.otherRefs.length > 1 && (
-                    <span className="opacity-75">+{cr.otherRefs.length - 1}</span>
-                  )}
-                </button>
-              ))}
-
             {idx < verses.length - 1 ? ' ' : ''}
           </span>
         );
