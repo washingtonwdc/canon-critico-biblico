@@ -6,11 +6,15 @@ import {
   BookOpen,
   Columns2,
   GitFork,
+  History,
   Moon,
   RotateCcw,
   Search,
   Shuffle,
+  Sparkles,
+  Star,
   Sun,
+  Trash2,
   X,
 } from 'lucide-react';
 import booksData from './data/books.json';
@@ -18,6 +22,19 @@ import { CATEGORIES, CATEGORY_LIST } from './data/categories';
 import type { AnnotationEntry, Book, CategoryId, SortMode } from './types/bible';
 import type { BibleVersionId } from './utils/bibleVersions';
 import { filterEntries, sortEntries } from './utils/bibleLayout';
+import { buildDeepLinkQuery, buildShareUrl, parseDeepLink } from './utils/deepLinks';
+import {
+  clearRecentSearches,
+  loadRecentSearches,
+  recordRecentSearch,
+  type RecentSearch,
+} from './utils/recentSearches';
+import {
+  loadFavoriteIds,
+  loadUserNotes,
+  saveUserNote,
+  toggleFavoriteId,
+} from './utils/userNotes';
 import { ArcDiagram } from './components/ArcDiagram';
 import { BibleParallelReader } from './components/BibleParallelReader';
 import { CatalogView } from './components/CatalogView';
@@ -28,6 +45,12 @@ import { StatsSection } from './components/StatsSection';
 type ActiveTab = 'arcos' | 'catalogo' | 'biblia' | 'estatisticas';
 
 const QUICK_SEARCHES = ['Dilúvio', 'Judas', 'Gênesis', 'Davi', 'Jesus', 'Moisés'];
+
+// [plano B7] Semente do dia (AAAAMMDD) fixada no carregamento da página.
+const DAILY_SEED = (() => {
+  const now = new Date();
+  return now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+})();
 
 let entriesCachePromise: Promise<AnnotationEntry[]> | null = null;
 
@@ -72,14 +95,46 @@ export function App() {
     };
   }, []);
 
-  const [activeTab, setActiveTab] = useState<ActiveTab>('arcos');
-  const [category, setCategory] = useState<CategoryId | 'all'>('all');
-  const [testament, setTestament] = useState<'all' | 'AT' | 'NT'>('all');
-  const [bookId, setBookId] = useState<string | 'all'>('all');
-  const [query, setQuery] = useState('');
-  const [sortMode, setSortMode] = useState<SortMode>('canonical');
+  // [plano B1] Estado inicial lido da URL (deep link): aba, busca, filtros,
+  // ordenação, entrada selecionada e filtro de favoritos.
+  const [initialLink] = useState(() => {
+    try {
+      return parseDeepLink(window.location.search);
+    } catch {
+      return {
+        tab: 'arcos' as const,
+        query: '',
+        category: 'all' as const,
+        testament: 'all' as const,
+        bookId: 'all',
+        sortMode: 'canonical' as const,
+        entryId: null as string | null,
+        favoritesOnly: false,
+      };
+    }
+  });
+
+  const [activeTab, setActiveTab] = useState<ActiveTab>(initialLink.tab);
+  const [category, setCategory] = useState<CategoryId | 'all'>(initialLink.category);
+  const [testament, setTestament] = useState<'all' | 'AT' | 'NT'>(initialLink.testament);
+  const [bookId, setBookId] = useState<string | 'all'>(() =>
+    books.some((b) => b.id === initialLink.bookId) ? initialLink.bookId : 'all',
+  );
+  const [query, setQuery] = useState(initialLink.query);
+  const [sortMode, setSortMode] = useState<SortMode>(initialLink.sortMode);
   const [randomSeed, setRandomSeed] = useState(42);
-  const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
+  const [selectedEntryId, setSelectedEntryId] = useState<string | null>(initialLink.entryId);
+  const [favoritesOnly, setFavoritesOnly] = useState(initialLink.favoritesOnly);
+
+  // [plano B2] Favoritos + anotações do usuário, só em localStorage.
+  const [favoriteIds, setFavoriteIds] = useState<string[]>(() => loadFavoriteIds());
+  const [userNotes, setUserNotes] = useState<Record<string, string>>(() => loadUserNotes());
+  // [plano B13] Histórico de buscas e filtros recentes, só em localStorage.
+  const [recentSearches, setRecentSearches] = useState<RecentSearch[]>(() =>
+    loadRecentSearches(),
+  );
+
+  const favoriteIdSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
   const [readerTarget, setReaderTarget] = useState<{
     bookId: string;
     chapter: number;
@@ -107,6 +162,71 @@ export function App() {
       // ignore storage errors
     }
   }, [themeMode]);
+
+  // [plano B1] Reflete aba, busca, filtros, ordenação, entrada e favoritos na
+  // URL (replaceState: não polui o histórico a cada tecla digitada).
+  const deepLinkState = useMemo(
+    () => ({
+      tab: activeTab,
+      query,
+      category,
+      testament,
+      bookId,
+      sortMode,
+      entryId: selectedEntryId,
+      favoritesOnly,
+    }),
+    [activeTab, query, category, testament, bookId, sortMode, selectedEntryId, favoritesOnly],
+  );
+
+  useEffect(() => {
+    const next = `${window.location.pathname}${buildDeepLinkQuery(deepLinkState)}`;
+    if (`${window.location.pathname}${window.location.search}` !== next) {
+      window.history.replaceState(null, '', next);
+    }
+  }, [deepLinkState]);
+
+  // [plano B1] Voltar/avançar do navegador restaura o estado do link.
+  useEffect(() => {
+    const onPopState = () => {
+      const link = parseDeepLink(window.location.search);
+      setActiveTab(link.tab);
+      setCategory(link.category);
+      setTestament(link.testament);
+      setBookId(books.some((b) => b.id === link.bookId) ? link.bookId : 'all');
+      setQuery(link.query);
+      setSortMode(link.sortMode);
+      setSelectedEntryId(link.entryId);
+      setFavoritesOnly(link.favoritesOnly);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [books]);
+
+  // [plano B2] Favoritos e anotações (localStorage, sem conta nem sync).
+  const toggleFavorite = (entryId: string) => {
+    setFavoriteIds((ids) => toggleFavoriteId(ids, entryId));
+  };
+
+  const handleSaveNote = (entryId: string, text: string) => {
+    setUserNotes((notes) => saveUserNote(notes, entryId, text));
+  };
+
+  // [plano B13] Registra a busca confirmada (Enter ou ao sair do campo).
+  const commitSearchToHistory = () => {
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    setRecentSearches((current) =>
+      recordRecentSearch(current, { query: trimmed, category, testament, bookId }),
+    );
+  };
+
+  // [plano B7] "Contradição do dia": determinística por data (semente AAAAMMDD
+  // fixada no carregamento da página — a mesma entrada para todo mundo, hoje).
+  const dailyEntry = useMemo(() => {
+    if (entries.length === 0) return null;
+    return entries[DAILY_SEED % entries.length];
+  }, [entries]);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -146,8 +266,10 @@ export function App() {
       bookId,
       query,
     });
-    return sortEntries(filtered, booksById, sortMode, randomSeed);
-  }, [entries, booksById, category, testament, bookId, query, sortMode, randomSeed]);
+    const sorted = sortEntries(filtered, booksById, sortMode, randomSeed);
+    // [plano B2] Filtro "só favoritos" aplicado por cima dos demais filtros.
+    return favoritesOnly ? sorted.filter((e) => favoriteIdSet.has(e.id)) : sorted;
+  }, [entries, booksById, category, testament, bookId, query, sortMode, randomSeed, favoritesOnly, favoriteIdSet]);
 
   const categoryCounts = useMemo(() => {
     const base = filterEntries(entries, booksById, {
@@ -184,13 +306,22 @@ export function App() {
     category !== 'all' ||
     testament !== 'all' ||
     bookId !== 'all' ||
-    query.trim() !== '';
+    query.trim() !== '' ||
+    favoritesOnly;
 
   const resetFilters = () => {
     setCategory('all');
     setTestament('all');
     setBookId('all');
     setQuery('');
+    setFavoritesOnly(false);
+  };
+
+  // [plano B7] "Surpreenda-me": abre uma entrada aleatória da lista filtrada.
+  const openRandomEntry = () => {
+    if (filteredEntries.length === 0) return;
+    const pick = filteredEntries[Math.floor(Math.random() * filteredEntries.length)];
+    setSelectedEntryId(pick.id);
   };
 
   const handleFilterByBookFromStats = (targetBookId: string) => {
@@ -255,6 +386,10 @@ export function App() {
                     role="searchbox"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') commitSearchToHistory();
+                    }}
+                    onBlur={commitSearchToHistory}
                     placeholder="Buscar: Dilúvio, Judas, Gênesis..."
                     className="w-full pl-10 pr-16 py-1.5 sm:py-2 rounded-xl text-sm bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-strong)] focus:border-[var(--accent-focus)] transition-colors"
                   />
@@ -420,6 +555,43 @@ export function App() {
             aria-label="Filtros por categoria, livro e ordenação"
             className="flex flex-col gap-2.5 sm:gap-3"
           >
+            {/* [plano B13] Buscas recentes: restaura termo + filtros com um clique. */}
+            {recentSearches.length > 0 && query.trim() === '' && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)] mr-0.5">
+                  <History className="w-3.5 h-3.5" aria-hidden="true" />
+                  Recentes:
+                </span>
+                {recentSearches.map((item) => (
+                  <button
+                    key={`${item.at}-${item.query}`}
+                    type="button"
+                    onClick={() => {
+                      setQuery(item.query);
+                      setCategory(item.category);
+                      setTestament(item.testament);
+                      setBookId(item.bookId);
+                    }}
+                    title="Restaurar esta busca com os filtros usados"
+                    className="px-2.5 py-0.5 rounded-full text-xs whitespace-nowrap bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                  >
+                    {item.query}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearRecentSearches();
+                    setRecentSearches([]);
+                  }}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                >
+                  <Trash2 className="w-3 h-3" aria-hidden="true" />
+                  Limpar histórico
+                </button>
+              </div>
+            )}
+
             {/* Category pills: single-row scroll on compact mobile, wrap on sm+ */}
             <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
               <button
@@ -530,6 +702,31 @@ export function App() {
                   </optgroup>
                 </select>
 
+                {/* [plano B2] Ver só os favoritos (com contador). */}
+                <button
+                  type="button"
+                  onClick={() => setFavoritesOnly((v) => !v)}
+                  aria-pressed={favoritesOnly}
+                  title={
+                    favoritesOnly
+                      ? 'Mostrar todas as entradas'
+                      : 'Mostrar só as entradas favoritadas'
+                  }
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
+                    favoritesOnly
+                      ? 'bg-amber-500/20 text-[var(--text-accent)] border-amber-500/40'
+                      : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border-[var(--border-subtle)]'
+                  }`}
+                >
+                  <Star
+                    className="w-3.5 h-3.5"
+                    aria-hidden="true"
+                    fill={favoritesOnly ? 'currentColor' : 'none'}
+                  />
+                  Favoritos (
+                  <span className="tabular-nums">{favoriteIds.length}</span>)
+                </button>
+
                 {hasActiveFilters && (
                   <button
                     type="button"
@@ -544,6 +741,27 @@ export function App() {
 
               {/* Sort selector */}
               <div className="flex items-center gap-1.5">
+                {/* [plano B7] Surpreenda-me + Contradição do dia (determinística). */}
+                <button
+                  type="button"
+                  onClick={openRandomEntry}
+                  disabled={filteredEntries.length === 0}
+                  title="Abrir uma entrada aleatória da lista filtrada"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                >
+                  <Shuffle className="w-3.5 h-3.5" aria-hidden="true" />
+                  Surpreenda-me
+                </button>
+                <button
+                  type="button"
+                  onClick={() => dailyEntry && setSelectedEntryId(dailyEntry.id)}
+                  disabled={!dailyEntry}
+                  title="A mesma entrada para todo mundo, hoje — muda à meia-noite"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                  Contradição do dia
+                </button>
                 <ArrowUpDown className="w-3.5 h-3.5 text-[var(--text-muted)]" aria-hidden="true" />
                 <label htmlFor="sort-select" className="sr-only">
                   Ordenar resultados
@@ -649,6 +867,7 @@ export function App() {
                 entries={filteredEntries}
                 booksById={booksById}
                 selectedEntryId={selectedEntryId}
+                favoriteIds={favoriteIdSet}
                 onSelectEntry={(entry) => setSelectedEntryId(entry.id)}
                 onResetFilters={resetFilters}
               />
@@ -662,6 +881,7 @@ export function App() {
             entries={filteredEntries}
             booksById={booksById}
             selectedEntryId={selectedEntryId}
+            favoriteIds={favoriteIdSet}
             onSelectEntry={(entry) => setSelectedEntryId(entry.id)}
             onResetFilters={resetFilters}
           />
@@ -744,6 +964,11 @@ export function App() {
         booksById={booksById}
         hasPrev={selectedIndex > 0}
         hasNext={selectedIndex >= 0 && selectedIndex < filteredEntries.length - 1}
+        isFavorite={selectedEntry ? favoriteIdSet.has(selectedEntry.id) : false}
+        onToggleFavorite={() => selectedEntry && toggleFavorite(selectedEntry.id)}
+        note={selectedEntry ? (userNotes[selectedEntry.id] ?? '') : ''}
+        onSaveNote={(text) => selectedEntry && handleSaveNote(selectedEntry.id, text)}
+        shareUrl={buildShareUrl(deepLinkState)}
         onClose={() => setSelectedEntryId(null)}
         onPrev={() => {
           if (selectedIndex > 0) {

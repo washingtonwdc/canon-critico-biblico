@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeftRight, BookOpen, ChevronDown, ChevronRight } from 'lucide-react';
+import { ArrowLeftRight, BookOpen, ChevronDown, ChevronRight, Star } from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
 import type { AnnotationEntry, Book } from '../types/bible';
 import { getAnalyticalSummary } from '../utils/contextAnalyzer';
@@ -9,6 +9,8 @@ interface CatalogViewProps {
   entries: AnnotationEntry[];
   booksById: Record<string, Book>;
   selectedEntryId: string | null;
+  /** [plano B2] IDs favoritados (só para indicar a estrela no cartão). */
+  favoriteIds?: ReadonlySet<string>;
   onSelectEntry: (entry: AnnotationEntry) => void;
   onResetFilters: () => void;
 }
@@ -19,6 +21,7 @@ export function CatalogView({
   entries,
   booksById,
   selectedEntryId,
+  favoriteIds,
   onSelectEntry,
   onResetFilters,
 }: CatalogViewProps) {
@@ -86,7 +89,14 @@ export function CatalogView({
                     {cat.label}
                   </span>
 
-                  <span className="text-[11px] text-[var(--text-muted)] tabular-nums">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] tabular-nums">
+                    {favoriteIds?.has(entry.id) && (
+                      <Star
+                        className="w-3.5 h-3.5 text-amber-300"
+                        aria-label="Favoritada"
+                        fill="currentColor"
+                      />
+                    )}
                     {entry.passages.length}{' '}
                     {entry.passages.length === 1 ? 'texto' : 'textos'}
                   </span>
