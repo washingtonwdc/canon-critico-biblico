@@ -98,6 +98,28 @@ export function ComparisonDrawer({
   const [loadedBibles, setLoadedBibles] = useState<
     Partial<Record<BibleVersionId, RawBibleBook[]>>
   >({});
+  // Versões cuja carga falhou (o texto embutido NVI/ACF assume o lugar).
+  const [failedVersions, setFailedVersions] = useState<BibleVersionId[]>([]);
+
+  // U7: ←/→ navega entre as entradas com a gaveta aberta (fora de campos).
+  useEffect(() => {
+    if (!entry) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT')
+      ) {
+        return;
+      }
+      if (e.key === 'ArrowLeft' && hasPrev) onPrev();
+      if (e.key === 'ArrowRight' && hasNext) onNext();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [entry, hasPrev, hasNext, onPrev, onNext]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -138,6 +160,10 @@ export function ComparisonDrawer({
         });
       })
       .catch(() => {
+        if (cancelled) return;
+        setFailedVersions((prev) =>
+          Array.from(new Set([...prev, ...needed]))
+        );
         // Fallback to embedded NVI/ACF in entry
       });
 
@@ -192,6 +218,13 @@ export function ComparisonDrawer({
   );
   const isParallel = parallelVersion !== 'none';
 
+  // U9: alguma tradução pedida ainda baixando (e sem falha registrada).
+  const loadingVersions =
+    entry !== null &&
+    [primaryVersion, ...(isParallel ? [parallelVersion] : [])]
+      .filter((v, i, arr) => arr.indexOf(v) === i)
+      .some((v) => !loadedBibles[v] && !failedVersions.includes(v));
+
   return (
     <dialog
       ref={dialogRef}
@@ -207,7 +240,7 @@ export function ComparisonDrawer({
         }
         pressedOutsideRef.current = false;
       }}
-      className="m-0 ml-auto h-dvh max-h-dvh w-full max-w-4xl bg-[var(--bg-surface)] text-[var(--text-primary)] border-l border-[var(--border-strong)] p-0 shadow-2xl open:flex open:flex-col"
+      className="m-0 ml-auto h-dvh max-h-dvh w-full max-w-4xl max-sm:max-w-none bg-[var(--bg-surface)] text-[var(--text-primary)] border-l max-sm:border-l-0 border-[var(--border-strong)] p-0 shadow-2xl open:flex open:flex-col"
     >
       {entry && category && contextInfo && (
         <>
@@ -315,6 +348,16 @@ export function ComparisonDrawer({
                 </div>
               </div>
             </div>
+
+            {loadingVersions && (
+              <p
+                role="status"
+                className="text-[11px] text-[var(--text-muted)] -mt-1"
+              >
+                Carregando tradução… exibindo o texto embutido (NVI/ACF)
+                enquanto isso.
+              </p>
+            )}
 
             {entry.passages.length >= 2 && divergentTokens.size > 0 && (
               <p className="text-[11px] text-[var(--text-muted)] -mt-3">
@@ -575,22 +618,26 @@ export function ComparisonDrawer({
           </div>
 
           {/* Footer Navigation */}
-          <footer className="flex items-center justify-between px-5 sm:px-7 py-3.5 border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)]/80">
+          <footer className="flex items-center justify-between gap-2 px-5 sm:px-7 py-3.5 border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)]/80">
             <button
               type="button"
               onClick={onPrev}
               disabled={!hasPrev}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-4 min-h-11 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" aria-hidden="true" />
               Anterior
             </button>
 
+            <span className="hidden md:inline text-[11px] text-[var(--text-muted)]">
+              ← → para navegar entre as entradas
+            </span>
+
             <button
               type="button"
               onClick={onNext}
               disabled={!hasNext}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-4 min-h-11 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
               Próxima
               <ChevronRight className="w-4 h-4" aria-hidden="true" />

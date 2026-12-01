@@ -119,9 +119,9 @@ function RunningChapterText({
   booksById,
   chapterAnnotations,
   highlightedVerseSpec,
-  highlightTick,
   prefs,
   onSelectVerseNote,
+  onHighlightVerse,
   mutedText = false,
 }: {
   verses: string[];
@@ -130,9 +130,9 @@ function RunningChapterText({
   booksById: Record<string, Book>;
   chapterAnnotations: AnnotationEntry[];
   highlightedVerseSpec: string | null;
-  highlightTick: number;
   prefs: ReaderPrefs;
   onSelectVerseNote: (entry: AnnotationEntry, verseNum: number) => void;
+  onHighlightVerse: (verseNum: number) => void;
   mutedText?: boolean;
 }) {
   // Map each verse to its primary note + study-Bible cross-references to other passages
@@ -223,7 +223,7 @@ function RunningChapterText({
                 .join(', ')}`
             : '';
 
-        const isTempHighlighted =
+        const isHighlighted =
           highlightedVerseSpec !== null &&
           verseMatchesRange(verseNum, highlightedVerseSpec);
 
@@ -256,11 +256,17 @@ function RunningChapterText({
               </sup>
             )}
             <span
-              key={isTempHighlighted ? `hl-${verseNum}-${highlightTick}` : `txt-${verseNum}`}
+              data-verse={verseNum}
+              onClick={() => onHighlightVerse(verseNum)}
+              title={
+                isHighlighted
+                  ? 'Versículo destacado — clique novamente para remover o destaque'
+                  : 'Clique para destacar este versículo'
+              }
               className={
-                isTempHighlighted
-                  ? 'verse-temp-highlight'
-                  : 'verse-hover-trail'
+                isHighlighted
+                  ? 'verse-persistent-highlight cursor-pointer'
+                  : 'verse-hover-trail cursor-pointer'
               }
             >
               {verseText}
@@ -329,13 +335,16 @@ export function BibleParallelReader({
     };
   }, [settingsOpen]);
 
-  useEffect(() => {
-    if (!highlightState.spec) return;
-    const timer = window.setTimeout(() => {
-      setHighlightState((prev) => ({ ...prev, spec: null }));
-    }, 30000);
-    return () => window.clearTimeout(timer);
-  }, [highlightState]);
+  // U5: o destaque do versículo é persistente — fica até o usuário trocar
+  // de capítulo/livro, tocar no mesmo versículo de novo ou no "×" do selo.
+  // (Antes, sumia sozinho após 30 s.)
+  const handleHighlightVerse = (verseNum: number) => {
+    setHighlightState((prev) =>
+      prev.spec === String(verseNum)
+        ? { spec: null, tick: 0 }
+        : { spec: String(verseNum), tick: Date.now() }
+    );
+  };
 
   const handleSelectVerseNote = (entry: AnnotationEntry, verseNum: number) => {
     setHighlightState({ spec: String(verseNum), tick: Date.now() });
@@ -346,6 +355,35 @@ export function BibleParallelReader({
     Partial<Record<BibleVersionId, RawBibleBook[]>>
   >({});
   const [error, setError] = useState<string | null>(null);
+  // U9: progresso do download de cada tradução (~4 MB por arquivo).
+  const [loadProgress, setLoadProgress] = useState<
+    Partial<
+      Record<BibleVersionId, { loaded: number; total: number | null }>
+    >
+  >({});
+
+  // U5: refs das duas colunas para a sincronização da rolagem.
+  const leftColumnRef = useRef<HTMLElement | null>(null);
+  const rightColumnRef = useRef<HTMLElement | null>(null);
+
+  // U5: rolar uma coluna rola a outra na mesma proporção. O guarda é a
+  // comparação das proporções: a rolagem induzida na outra coluna já chega
+  // na proporção certa, então o handler dela não reage — sem flag e sem loop.
+  // Só vale no paralelo lado a lado (md+); no celular as colunas empilham.
+  const syncScroll = (source: 'left' | 'right') => {
+    if (window.innerWidth < 768) return;
+    const left = leftColumnRef.current;
+    const right = rightColumnRef.current;
+    if (!left || !right) return;
+    const from = source === 'left' ? left : right;
+    const to = source === 'left' ? right : left;
+    const fromMax = from.scrollHeight - from.clientHeight;
+    const toMax = to.scrollHeight - to.clientHeight;
+    if (fromMax <= 0 || toMax <= 0) return;
+    const targetTop = (from.scrollTop / fromMax) * toMax;
+    if (Math.abs(to.scrollTop - targetTop) < 1) return;
+    to.scrollTop = targetTop;
+  };
 
   const booksById = useMemo(
     () => Object.fromEntries(books.map((b) => [b.id, b])),
@@ -363,13 +401,24 @@ export function BibleParallelReader({
 
     Promise.all(
       needed.map(async (v) => {
-        const data = await loadBibleVersion(v);
+        const data = await loadBibleVersion(v, (p) => {
+          if (cancelled) return;
+          setLoadProgress((prev) => ({
+            ...prev,
+            [v]: { loaded: p.loadedBytes, total: p.totalBytes },
+          }));
+        });
         return [v, data] as const;
       })
     )
       .then((loaded) => {
         if (cancelled) return;
         setError(null);
+        setLoadProgress((prev) => {
+          const next = { ...prev };
+          for (const [v] of loaded) delete next[v];
+          return next;
+        });
         setBibles((prev) => {
           const next = { ...prev };
           for (const [v, data] of loaded) next[v] = data;
@@ -378,6 +427,7 @@ export function BibleParallelReader({
       })
       .catch((err) => {
         if (cancelled) return;
+        setLoadProgress({});
         setError(err instanceof Error ? err.message : 'Erro ao carregar Bíblia');
       });
 
@@ -406,12 +456,47 @@ export function BibleParallelReader({
     );
   }, [entries, currentBook.id, chapter]);
 
+  // U5: trocar de capítulo/livro volta as colunas ao topo.
+  useEffect(() => {
+    leftColumnRef.current?.scrollTo({ top: 0 });
+    rightColumnRef.current?.scrollTo({ top: 0 });
+  }, [bookId, chapter]);
+
+  // U5: ao destacar um versículo (toque no texto, nota ou link externo),
+  // rola até ele. Depende dos versos carregados para o caso do destaque
+  // inicial, que chega antes do download da Bíblia.
+  useEffect(() => {
+    if (!highlightState.spec || highlightState.tick === 0) return;
+    const verseNum = parseInt(highlightState.spec, 10);
+    if (Number.isNaN(verseNum)) return;
+    const el = leftColumnRef.current?.querySelector(
+      `[data-verse="${verseNum}"]`
+    );
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [highlightState, leftVerses]);
+
+  // U9: traduções ainda baixando (para o painel de progresso).
+  const pendingVersions = useMemo(() => {
+    const needed: BibleVersionId[] =
+      rightVersion !== 'none' && rightVersion !== leftVersion
+        ? [leftVersion, rightVersion]
+        : [leftVersion];
+    return needed.filter((v) => !bibles[v]);
+  }, [leftVersion, rightVersion, bibles]);
+
+  const handleChapterChange = (nextChapter: number) => {
+    setHighlightState({ spec: null, tick: 0 });
+    setChapter(nextChapter);
+  };
+
   const handleBookChange = (nextBookId: string) => {
+    setHighlightState({ spec: null, tick: 0 });
     setBookId(nextBookId);
     setChapter(1);
   };
 
   const handlePrevChapter = () => {
+    setHighlightState({ spec: null, tick: 0 });
     if (chapter > 1) {
       setChapter((c) => c - 1);
     } else if (currentBook.order > 1) {
@@ -422,6 +507,7 @@ export function BibleParallelReader({
   };
 
   const handleNextChapter = () => {
+    setHighlightState({ spec: null, tick: 0 });
     if (chapter < currentBook.chapters) {
       setChapter((c) => c + 1);
     } else if (currentBook.order < books.length) {
@@ -490,7 +576,7 @@ export function BibleParallelReader({
           <select
             id="reader-chapter"
             value={chapter}
-            onChange={(e) => setChapter(Number(e.target.value))}
+            onChange={(e) => handleChapterChange(Number(e.target.value))}
             className="px-3 py-1.5 rounded-lg text-sm font-medium bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-strong)] tabular-nums cursor-pointer"
           >
             {Array.from({ length: currentBook.chapters }, (_, i) => i + 1).map(
@@ -597,6 +683,18 @@ export function BibleParallelReader({
                 }`
               : 'Nenhuma anotação crítica catalogada neste capítulo'}
           </p>
+          {highlightState.spec && (
+            <button
+              type="button"
+              onClick={() => setHighlightState({ spec: null, tick: 0 })}
+              title="Remover o destaque do versículo"
+              className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-500/15 text-[var(--text-accent)] border border-amber-500/35 hover:bg-amber-500/25 transition-colors cursor-pointer"
+            >
+              Versículo {currentBook.abbrev} {chapter}:{highlightState.spec}{' '}
+              destacado
+              <span aria-hidden="true">×</span>
+            </button>
+          )}
         </div>
 
         {/* Top-right Settings Gear */}
@@ -771,8 +869,47 @@ export function BibleParallelReader({
           {error}
         </div>
       ) : loading && leftVerses.length === 0 ? (
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-10 text-center text-sm text-[var(--text-secondary)]">
-          Carregando texto bíblico...
+        <div
+          role="status"
+          aria-live="polite"
+          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8 space-y-4"
+        >
+          <p className="text-sm font-medium text-[var(--text-primary)]">
+            Carregando texto bíblico…
+          </p>
+          {pendingVersions.map((v) => {
+            const p = loadProgress[v];
+            const pct =
+              p && p.total ? Math.round((p.loaded / p.total) * 100) : null;
+            return (
+              <div key={v} className="space-y-1.5">
+                <div className="flex items-center justify-between gap-3 text-xs text-[var(--text-secondary)]">
+                  <span className="font-medium text-[var(--text-primary)]">
+                    {BIBLE_VERSIONS[v].code} — {BIBLE_VERSIONS[v].name}
+                  </span>
+                  <span className="tabular-nums shrink-0">
+                    {p
+                      ? `${(p.loaded / 1024 / 1024).toFixed(1)} MB${
+                          pct !== null ? ` · ${pct}%` : ''
+                        }`
+                      : 'iniciando…'}
+                  </span>
+                </div>
+                <div className="h-1.5 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
+                  <div
+                    className={`h-full rounded-full bg-amber-500 transition-[width] duration-200 ${
+                      pct === null ? 'w-1/3 animate-pulse' : ''
+                    }`}
+                    style={pct !== null ? { width: `${pct}%` } : undefined}
+                  />
+                </div>
+              </div>
+            );
+          })}
+          <p className="text-[11px] text-[var(--text-muted)]">
+            Cada tradução tem cerca de 4 MB e fica em cache no navegador depois
+            do primeiro carregamento.
+          </p>
         </div>
       ) : (
         <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 overflow-hidden">
@@ -799,7 +936,13 @@ export function BibleParallelReader({
               isParallel ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'
             }`}
           >
-            <article className="px-6 sm:px-8 py-6 sm:py-8">
+            <article
+              ref={leftColumnRef}
+              onScroll={() => syncScroll('left')}
+              className={`px-6 sm:px-8 py-6 sm:py-8${
+                isParallel ? ' md:max-h-[75dvh] md:overflow-y-auto' : ''
+              }`}
+            >
               <div className={isParallel ? '' : 'max-w-3xl mx-auto'}>
                 {!isParallel && (
                   <p className="text-xs font-semibold text-[var(--text-accent)] mb-4">
@@ -814,15 +957,19 @@ export function BibleParallelReader({
                   booksById={booksById}
                   chapterAnnotations={chapterAnnotations}
                   highlightedVerseSpec={highlightState.spec}
-                  highlightTick={highlightState.tick}
                   prefs={prefs}
                   onSelectVerseNote={handleSelectVerseNote}
+                  onHighlightVerse={handleHighlightVerse}
                 />
               </div>
             </article>
 
             {isParallel && (
-              <article className="px-5 sm:px-8 py-6 sm:py-8 border-t md:border-t-0 md:border-l border-[var(--border-subtle)] bg-[var(--bg-surface)]/25">
+              <article
+                ref={rightColumnRef}
+                onScroll={() => syncScroll('right')}
+                className="px-5 sm:px-8 py-6 sm:py-8 border-t md:border-t-0 md:border-l border-[var(--border-subtle)] bg-[var(--bg-surface)]/25 md:max-h-[75dvh] md:overflow-y-auto"
+              >
                 <p className="md:hidden text-xs font-semibold text-[var(--text-accent-sky)] mb-3">
                   {BIBLE_VERSIONS[rightVersion].code} —{' '}
                   {BIBLE_VERSIONS[rightVersion].name}
@@ -834,9 +981,9 @@ export function BibleParallelReader({
                   booksById={booksById}
                   chapterAnnotations={chapterAnnotations}
                   highlightedVerseSpec={highlightState.spec}
-                  highlightTick={highlightState.tick}
                   prefs={prefs}
                   onSelectVerseNote={handleSelectVerseNote}
+                  onHighlightVerse={handleHighlightVerse}
                   mutedText
                 />
               </article>

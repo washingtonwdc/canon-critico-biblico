@@ -571,6 +571,65 @@ export function App() {
                 )}
               </div>
             </div>
+
+            {/* U6: filtros ativos com remoção individual + contador de resultados */}
+            {hasActiveFilters && (
+              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 px-3 py-2">
+                <span className="text-xs font-medium text-[var(--text-secondary)] tabular-nums">
+                  {filteredEntries.length.toLocaleString('pt-BR')}{' '}
+                  {filteredEntries.length === 1 ? 'resultado' : 'resultados'}
+                  {' · '}Filtros ativos:
+                </span>
+                {category !== 'all' && (
+                  <button
+                    type="button"
+                    onClick={() => setCategory('all')}
+                    aria-label={`Remover filtro de categoria ${CATEGORIES[category].label}`}
+                    title="Remover este filtro"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-strong)] hover:border-amber-500/50 transition-colors cursor-pointer"
+                  >
+                    Categoria: {CATEGORIES[category].label}
+                    <X className="w-3 h-3" aria-hidden="true" />
+                  </button>
+                )}
+                {testament !== 'all' && (
+                  <button
+                    type="button"
+                    onClick={() => setTestament('all')}
+                    aria-label={`Remover filtro de testamento ${testament}`}
+                    title="Remover este filtro"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-strong)] hover:border-amber-500/50 transition-colors cursor-pointer"
+                  >
+                    Testamento: {testament === 'AT' ? 'Antigo' : 'Novo'}
+                    <X className="w-3 h-3" aria-hidden="true" />
+                  </button>
+                )}
+                {bookId !== 'all' && (
+                  <button
+                    type="button"
+                    onClick={() => setBookId('all')}
+                    aria-label={`Remover filtro de livro ${booksById[bookId]?.name}`}
+                    title="Remover este filtro"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-strong)] hover:border-amber-500/50 transition-colors cursor-pointer"
+                  >
+                    Livro: {booksById[bookId]?.name}
+                    <X className="w-3 h-3" aria-hidden="true" />
+                  </button>
+                )}
+                {query.trim() !== '' && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery('')}
+                    aria-label={`Remover busca por ${query.trim()}`}
+                    title="Remover este filtro"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-strong)] hover:border-amber-500/50 transition-colors cursor-pointer"
+                  >
+                    Busca: “{query.trim()}”
+                    <X className="w-3 h-3" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            )}
           </section>
         )}
 

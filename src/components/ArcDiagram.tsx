@@ -2,7 +2,9 @@ import { useMemo, useRef, useState } from 'react';
 import {
   GitCompareArrows,
   Layers,
+  List,
   Maximize2,
+  Network,
   RotateCcw,
   ZoomIn,
   ZoomOut,
@@ -76,6 +78,23 @@ export function ArcDiagram({
   const [onlyCrossTestament, setOnlyCrossTestament] = useState(false);
   const [hidePins, setHidePins] = useState(false);
 
+  // U1: em telas estreitas o gráfico de 66 livros é ilegível — a lista é o
+  // modo padrão no celular (e a alternativa textual do gráfico, U8).
+  const [viewMode, setViewMode] = useState<'grafico' | 'lista'>(() =>
+    typeof window === 'undefined'
+      ? 'grafico'
+      : window.matchMedia('(max-width: 640px)').matches
+        ? 'lista'
+        : 'grafico'
+  );
+
+  // Gestos de toque: pinça (dois dedos) e arraste. O mapa guarda os dedos
+  // ativos; o clique logo após arrastar/pinçar é suprimido para não abrir
+  // a gaveta ou filtrar um livro por engano.
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const pinchRef = useRef<{ lastDist: number } | null>(null);
+  const suppressClickRef = useRef(false);
+
   const { positions, byId } = useMemo(() => buildBookLayout(books), [books]);
 
   const booksById = useMemo(
@@ -101,6 +120,24 @@ export function ArcDiagram({
     () => Math.max(1, ...Object.values(countsByBook)),
     [countsByBook]
   );
+
+  // U8: resumo textual do gráfico (lido por leitores de tela) e base da
+  // lista alternativa.
+  const topBooks = useMemo(
+    () =>
+      [...positions]
+        .map((pos) => ({ book: pos.book, count: countsByBook[pos.book.id] ?? 0 }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 5),
+    [positions, countsByBook]
+  );
+
+  const selectedBookEntries = useMemo(() => {
+    if (selectedBookId === 'all') return [];
+    return entries.filter((e) =>
+      e.passages.some((p) => p.bookId === selectedBookId)
+    );
+  }, [entries, selectedBookId]);
 
   const ntStartNorm = byId['mat']?.xStart ?? 0.78;
   const ntBoundaryX = PADDING_X + ntStartNorm * PLOT_WIDTH;
@@ -210,6 +247,15 @@ export function ArcDiagram({
   };
 
   const handlePointerDown = (e: React.PointerEvent) => {
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointersRef.current.size === 2) {
+      // Segundo dedo: começa a pinça e o arraste com um dedo para.
+      const [a, b] = [...pointersRef.current.values()];
+      pinchRef.current = { lastDist: Math.hypot(a.x - b.x, a.y - b.y) };
+      setIsDragging(false);
+      dragStartRef.current = null;
+      return;
+    }
     if (zoom <= 1) return;
     if ((e.target as HTMLElement).closest('[data-interactive="true"]')) return;
     setIsDragging(true);
@@ -224,6 +270,22 @@ export function ArcDiagram({
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
+    if (pointersRef.current.has(e.pointerId)) {
+      pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+    if (pinchRef.current && pointersRef.current.size === 2) {
+      const [a, b] = [...pointersRef.current.values()];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      if (dist > 0 && pinchRef.current.lastDist > 0) {
+        const rect = containerRef.current?.getBoundingClientRect();
+        const focusNormX = rect
+          ? ((a.x + b.x) / 2 - rect.left) / rect.width
+          : 0.5;
+        applyZoom(dist / pinchRef.current.lastDist, focusNormX);
+      }
+      pinchRef.current.lastDist = dist;
+      return;
+    }
     if (!isDragging || !dragStartRef.current || !containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
     const dxPx = e.clientX - dragStartRef.current.clientX;
@@ -244,9 +306,26 @@ export function ArcDiagram({
     );
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e: React.PointerEvent) => {
+    const wasPinch = pinchRef.current !== null;
+    const wasDragMove = dragStartRef.current?.moved ?? false;
+    pointersRef.current.delete(e.pointerId);
+    if (pointersRef.current.size < 2) pinchRef.current = null;
     setIsDragging(false);
     dragStartRef.current = null;
+    if (wasPinch || wasDragMove) {
+      // O clique disparado logo após o gesto não é um toque: ignora.
+      suppressClickRef.current = true;
+      window.setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 0);
+    }
+  };
+
+  const handleDoubleClick = () => {
+    // Duplo toque no celular: alterna entre visão geral e ampliada.
+    if (zoom <= 1) applyZoom(2.5);
+    else handleReset();
   };
 
   const viewWidth = SVG_WIDTH / zoom;
@@ -303,6 +382,7 @@ export function ArcDiagram({
             )}
           </span>
 
+          {viewMode === 'grafico' && (
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
@@ -333,10 +413,44 @@ export function ArcDiagram({
               <Layers className="w-3.5 h-3.5" aria-hidden="true" />
               Somente arcos
             </button>
-          </div>
+          </div>)}
         </div>
 
         <div className="flex items-center gap-1.5">
+          <div
+            role="group"
+            aria-label="Modo de visualização do diagrama"
+            className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5 mr-1"
+          >
+            <button
+              type="button"
+              onClick={() => setViewMode('grafico')}
+              aria-pressed={viewMode === 'grafico'}
+              title="Ver o gráfico de arcos"
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                viewMode === 'grafico'
+                  ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <Network className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Gráfico</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('lista')}
+              aria-pressed={viewMode === 'lista'}
+              title="Ver a lista de livros (recomendado no celular)"
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                viewMode === 'lista'
+                  ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <List className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Lista</span>
+            </button>
+          </div>
           {selectedBookId !== 'all' && (
             <button
               type="button"
@@ -346,6 +460,8 @@ export function ArcDiagram({
               Livro: {booksById[selectedBookId]?.name} ×
             </button>
           )}
+          {viewMode === 'grafico' && (
+          <>
           <span className="text-xs text-[var(--text-muted)] tabular-nums mr-1">
             {Math.round(zoom * 100)}%
           </span>
@@ -377,8 +493,142 @@ export function ArcDiagram({
           >
             <RotateCcw className="w-4 h-4" aria-hidden="true" />
           </button>
+          </>
+          )}
         </div>
       </div>
+
+      {/* Resumo textual do gráfico (U8) + alternativa em lista (U1) */}
+      <p id="arc-diagram-summary" className="sr-only">
+        Diagrama com {totalArcsCount.toLocaleString('pt-BR')} arcos ligando
+        passagens de 66 livros da Bíblia
+        {totalPinsCount > 0 && (
+          <>
+            {' '}
+            e {totalPinsCount.toLocaleString('pt-BR')} marcadores de passagens
+            isoladas
+          </>
+        )}
+        . Livros com mais anotações:{' '}
+        {topBooks
+          .map((t) => `${t.book.name} (${t.count.toLocaleString('pt-BR')})`)
+          .join(', ')}
+        . Use o modo Lista, no topo do gráfico, para navegar pelos livros e
+        anotações por teclado ou toque.
+      </p>
+
+      {viewMode === 'lista' && (
+        <div className="px-4 sm:px-5 py-4 max-h-[70dvh] overflow-y-auto">
+          <p className="text-xs text-[var(--text-secondary)] mb-4">
+            Lista equivalente ao gráfico, pensada para telas pequenas e
+            navegação por teclado: toque num livro para filtrar as anotações;
+            toque numa anotação para abrir a comparação.
+          </p>
+
+          {(['AT', 'NT'] as const).map((testament) => (
+            <div key={testament} className="mb-5">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">
+                {testament === 'AT'
+                  ? 'Antigo Testamento — 39 livros'
+                  : 'Novo Testamento — 27 livros'}
+              </h3>
+              <ul className="divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)] overflow-hidden">
+                {positions
+                  .filter((pos) => pos.book.testament === testament)
+                  .map((pos) => {
+                    const count = countsByBook[pos.book.id] ?? 0;
+                    const isSelected = selectedBookId === pos.book.id;
+                    return (
+                      <li key={pos.book.id}>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onSelectBook(isSelected ? 'all' : pos.book.id)
+                          }
+                          aria-pressed={isSelected}
+                          className={`w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors cursor-pointer ${
+                            isSelected
+                              ? 'bg-amber-500/10'
+                              : 'bg-transparent hover:bg-[var(--bg-surface)]'
+                          }`}
+                        >
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-sm font-medium text-[var(--text-primary)]">
+                              {pos.book.name}
+                            </span>
+                            <span className="block text-[11px] text-[var(--text-muted)]">
+                              {pos.book.chapters} capítulos
+                            </span>
+                          </span>
+                          <span
+                            className="w-16 sm:w-24 h-1.5 rounded-full bg-[var(--bg-elevated)] overflow-hidden shrink-0"
+                            aria-hidden="true"
+                          >
+                            <span
+                              className="block h-full rounded-full"
+                              style={{
+                                width: `${count > 0 ? Math.max(4, (count / maxBookCount) * 100) : 0}%`,
+                                backgroundColor: 'var(--accent-contradicoes)',
+                              }}
+                            />
+                          </span>
+                          <span className="text-xs text-[var(--text-secondary)] tabular-nums shrink-0 w-20 text-right">
+                            {count.toLocaleString('pt-BR')}{' '}
+                            {count === 1 ? 'anotação' : 'anotações'}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+              </ul>
+            </div>
+          ))}
+
+          {selectedBookId !== 'all' && (
+            <div>
+              <h3 className="text-sm font-semibold text-[var(--text-primary)] mb-2">
+                Anotações em {booksById[selectedBookId]?.name} (
+                {selectedBookEntries.length.toLocaleString('pt-BR')})
+              </h3>
+              <ul className="space-y-2">
+                {selectedBookEntries.slice(0, 12).map((entry) => (
+                  <li key={entry.id}>
+                    <button
+                      type="button"
+                      onClick={() => onSelectEntry(entry)}
+                      className="w-full text-left rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 px-3.5 py-2.5 hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2">
+                        <span
+                          className="w-2 h-2 rounded-full shrink-0"
+                          style={{
+                            backgroundColor: CATEGORIES[entry.category].color,
+                          }}
+                          aria-hidden="true"
+                        />
+                        <span className="text-[13px] font-medium text-[var(--text-primary)] leading-snug">
+                          {entry.title}
+                        </span>
+                      </span>
+                      <span className="block mt-1 pl-4 text-[11px] text-[var(--text-muted)]">
+                        {CATEGORIES[entry.category].label} ·{' '}
+                        {entry.passages.map((p) => p.ref).join('  ↔  ')}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {selectedBookEntries.length > 12 && (
+                <p className="mt-2 text-[11px] text-[var(--text-muted)]">
+                  Mostrando 12 de{' '}
+                  {selectedBookEntries.length.toLocaleString('pt-BR')} — a
+                  lista completa está no catálogo abaixo do gráfico.
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* SVG Canvas */}
       <div
@@ -388,14 +638,18 @@ export function ArcDiagram({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
+        onDoubleClick={handleDoubleClick}
         style={{ touchAction: zoom > 1 ? 'none' : 'pan-y' }}
         className={`relative w-full select-none ${
+          viewMode === 'lista' ? 'hidden' : ''
+        } ${
           zoom > 1 ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-default'
         }`}
       >
         <svg
           role="img"
           aria-label="Gráfico de arcos conectando passagens bíblicas por livro e capítulo"
+          aria-describedby="arc-diagram-summary"
           viewBox={`${viewOrigin.x} ${viewOrigin.y} ${viewWidth} ${viewHeight}`}
           shapeRendering={totalArcsCount > 300 ? 'optimizeSpeed' : 'auto'}
           className="w-full h-[220px] sm:h-[310px] md:h-[350px] lg:h-[385px] max-h-[46dvh] block"
@@ -479,7 +733,10 @@ export function ArcDiagram({
                     setHover({ entry, ...getRelativeCoords(e.clientX, e.clientY) })
                   }
                   onMouseLeave={() => setHover(null)}
-                  onClick={() => onSelectEntry(entry)}
+                  onClick={() => {
+                    if (suppressClickRef.current) return;
+                    onSelectEntry(entry);
+                  }}
                 >
                   {arcs.map((arc, idx) => (
                     <g key={idx}>
@@ -559,6 +816,17 @@ export function ArcDiagram({
                   key={pos.book.id}
                   data-interactive="true"
                   className="cursor-pointer"
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`${pos.book.name} (${pos.book.testament}), ${pos.book.chapters} capítulos, ${bookCount} ${bookCount === 1 ? 'anotação' : 'anotações'}. Pressione Enter para filtrar por este livro.`}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelectBook(
+                        selectedBookId === pos.book.id ? 'all' : pos.book.id
+                      );
+                    }
+                  }}
                   onMouseEnter={(e) => {
                     setHover(null);
                     setBookHover({
@@ -575,11 +843,12 @@ export function ArcDiagram({
                     })
                   }
                   onMouseLeave={() => setBookHover(null)}
-                  onClick={() =>
+                  onClick={() => {
+                    if (suppressClickRef.current) return;
                     onSelectBook(
                       selectedBookId === pos.book.id ? 'all' : pos.book.id
-                    )
-                  }
+                    );
+                  }}
                 >
                   <rect
                     x={x + 0.4}
@@ -692,11 +961,16 @@ export function ArcDiagram({
           <span>Barras inferiores: densidade por livro</span>
           <span className="hidden sm:inline">
             {zoom > 1 ? 'Arraste para mover · ' : ''}Ctrl + Roda do mouse: zoom
+            {' · '}pinça com 2 dedos no touch
           </span>
         </div>
         <div className="sm:hidden flex items-center gap-1">
           <Maximize2 className="w-3 h-3" aria-hidden="true" />
-          <span>Use + / - acima para ampliar</span>
+          <span>
+            {viewMode === 'lista'
+              ? 'Toque num livro para filtrar · “Gráfico” volta ao diagrama'
+              : 'Toque num arco para abrir · duplo toque amplia · pinça com 2 dedos'}
+          </span>
         </div>
       </div>
     </section>

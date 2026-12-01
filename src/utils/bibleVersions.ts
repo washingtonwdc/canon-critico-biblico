@@ -91,8 +91,14 @@ export interface RawBibleBook {
 const cache = new Map<BibleVersionId, RawBibleBook[]>();
 const pending = new Map<BibleVersionId, Promise<RawBibleBook[]>>();
 
+export interface BibleLoadProgress {
+  loadedBytes: number;
+  totalBytes: number | null;
+}
+
 export async function loadBibleVersion(
-  versionId: BibleVersionId
+  versionId: BibleVersionId,
+  onProgress?: (progress: BibleLoadProgress) => void
 ): Promise<RawBibleBook[]> {
   const cached = cache.get(versionId);
   if (cached) return cached;
@@ -101,11 +107,39 @@ export async function loadBibleVersion(
   if (inflight) return inflight;
 
   const promise = fetch(`/bibles/${versionId}.json`)
-    .then((res) => {
+    .then(async (res) => {
       if (!res.ok) {
         throw new Error(`Falha ao carregar tradução ${versionId.toUpperCase()}`);
       }
-      return res.json() as Promise<RawBibleBook[]>;
+      // U9: sem onProgress (ou sem stream no response), o caminho é o de
+      // antes. Com onProgress, os bytes são lidos em pedaços para o leitor
+      // mostrar quantos MB já baixaram de cada tradução (~4 MB cada).
+      if (!onProgress || !res.body) {
+        return res.json() as Promise<RawBibleBook[]>;
+      }
+      const totalHeader = res.headers.get('content-length');
+      const totalBytes = totalHeader ? parseInt(totalHeader, 10) : null;
+      const reader = res.body.getReader();
+      const chunks: Uint8Array[] = [];
+      let loadedBytes = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) {
+          chunks.push(value);
+          loadedBytes += value.length;
+          onProgress({ loadedBytes, totalBytes });
+        }
+      }
+      const bytes = new Uint8Array(loadedBytes);
+      let offset = 0;
+      for (const chunk of chunks) {
+        bytes.set(chunk, offset);
+        offset += chunk.length;
+      }
+      return JSON.parse(
+        new TextDecoder('utf-8').decode(bytes)
+      ) as RawBibleBook[];
     })
     .then((data) => {
       cache.set(versionId, data);
