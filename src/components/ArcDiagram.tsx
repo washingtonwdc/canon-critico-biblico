@@ -153,7 +153,8 @@ export function ArcDiagram({
       } else if (!hidePins && !onlyCrossTestament && entry.passages[0]) {
         if (dedupPins) {
           const p = entry.passages[0];
-          const key = `${entry.category}:${p.bookId}:${p.chapter}`;
+          const chapterBucket = Math.floor((p.chapter - 1) / 3);
+          const key = `${entry.category}:${p.bookId}:${chapterBucket}`;
           if (seenPins.has(key)) continue;
           seenPins.add(key);
         }
@@ -396,6 +397,7 @@ export function ArcDiagram({
           role="img"
           aria-label="Gráfico de arcos conectando passagens bíblicas por livro e capítulo"
           viewBox={`${viewOrigin.x} ${viewOrigin.y} ${viewWidth} ${viewHeight}`}
+          shapeRendering={totalArcsCount > 300 ? 'optimizeSpeed' : 'auto'}
           className="w-full h-[220px] sm:h-[310px] md:h-[350px] lg:h-[385px] max-h-[46dvh] block"
           preserveAspectRatio="xMidYMid meet"
         >
