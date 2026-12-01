@@ -103,7 +103,7 @@
   -webkit-box-decoration-break: clone;
   background-color: transparent;
   box-shadow: 0 0 0 0 transparent;
-  transition: background-color 1.8s ease-out, box-shadow 1.8s ease-out;
+  transition: background-color 30s ease-out, box-shadow 30s ease-out;
 }
 
 .verse-hover-trail:hover {

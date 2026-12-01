@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
   BookOpen,
   ChevronLeft,
   ChevronRight,
   Columns2,
+  RotateCcw,
+  Settings,
 } from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
 import type { AnnotationEntry, Book } from '../types/bible';
@@ -17,6 +19,74 @@ import {
   type RawBibleBook,
 } from '../utils/bibleVersions';
 import { CategoryIcon } from './CategoryIcon';
+
+type ReaderFontFamily = 'serif' | 'sans';
+type ReaderThemeId = 'auto' | 'sepia' | 'paper' | 'night' | 'contrast';
+
+interface ReaderPrefs {
+  fontSize: number;
+  lineHeight: number;
+  fontFamily: ReaderFontFamily;
+  theme: ReaderThemeId;
+}
+
+const DEFAULT_READER_PREFS: ReaderPrefs = {
+  fontSize: 18,
+  lineHeight: 1.85,
+  fontFamily: 'serif',
+  theme: 'auto',
+};
+
+const READER_THEMES: Record<
+  ReaderThemeId,
+  { label: string; bg: string; fg: string; muted: string; swatch: string }
+> = {
+  auto: {
+    label: 'Padrão',
+    bg: '',
+    fg: '',
+    muted: '',
+    swatch: 'linear-gradient(135deg, #f7f4ec 50%, #121620 50%)',
+  },
+  sepia: {
+    label: 'Sépia',
+    bg: '#f5ecd7',
+    fg: '#2c2214',
+    muted: '#6b5a42',
+    swatch: '#f5ecd7',
+  },
+  paper: {
+    label: 'Branco',
+    bg: '#ffffff',
+    fg: '#181c24',
+    muted: '#525b6c',
+    swatch: '#ffffff',
+  },
+  night: {
+    label: 'Noturno',
+    bg: '#101520',
+    fg: '#e8e4d9',
+    muted: '#9aa4b8',
+    swatch: '#101520',
+  },
+  contrast: {
+    label: 'Contraste',
+    bg: '#05070a',
+    fg: '#f8fafc',
+    muted: '#cbd5e1',
+    swatch: '#05070a',
+  },
+};
+
+function loadReaderPrefs(): ReaderPrefs {
+  try {
+    const raw = localStorage.getItem('canon-critico-reader-prefs');
+    if (!raw) return DEFAULT_READER_PREFS;
+    return { ...DEFAULT_READER_PREFS, ...JSON.parse(raw) };
+  } catch {
+    return DEFAULT_READER_PREFS;
+  }
+}
 
 interface BibleParallelReaderProps {
   books: Book[];
@@ -50,6 +120,7 @@ function RunningChapterText({
   chapterAnnotations,
   highlightedVerseSpec,
   highlightTick,
+  prefs,
   onSelectVerseNote,
   mutedText = false,
 }: {
@@ -60,6 +131,7 @@ function RunningChapterText({
   chapterAnnotations: AnnotationEntry[];
   highlightedVerseSpec: string | null;
   highlightTick: number;
+  prefs: ReaderPrefs;
   onSelectVerseNote: (entry: AnnotationEntry, verseNum: number) => void;
   mutedText?: boolean;
 }) {
@@ -114,10 +186,29 @@ function RunningChapterText({
     return map;
   }, [verses.length, chapterAnnotations, bookId, chapter, booksById]);
 
+  const themeStyle = READER_THEMES[prefs.theme];
+  const textColor =
+    prefs.theme !== 'auto'
+      ? mutedText
+        ? themeStyle.muted
+        : themeStyle.fg
+      : undefined;
+
   return (
     <p
-      className={`font-serif-verse text-[17.5px] sm:text-[18.5px] leading-[1.85] ${
-        mutedText ? 'text-[var(--text-secondary)]' : 'text-[var(--text-primary)]'
+      style={{
+        fontSize: `${prefs.fontSize}px`,
+        lineHeight: prefs.lineHeight,
+        color: textColor,
+      }}
+      className={`${
+        prefs.fontFamily === 'serif' ? 'font-serif-verse' : 'font-sans'
+      } ${
+        prefs.theme === 'auto'
+          ? mutedText
+            ? 'text-[var(--text-secondary)]'
+            : 'text-[var(--text-primary)]'
+          : ''
       }`}
     >
       {verses.map((verseText, idx) => {
@@ -207,6 +298,36 @@ export function BibleParallelReader({
     spec: string | null;
     tick: number;
   }>(() => ({ spec: initialVerse ?? null, tick: initialVerse ? 1 : 0 }));
+
+  const [prefs, setPrefs] = useState<ReaderPrefs>(loadReaderPrefs);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('canon-critico-reader-prefs', JSON.stringify(prefs));
+    } catch {
+      // ignore storage errors
+    }
+  }, [prefs]);
+
+  useEffect(() => {
+    if (!settingsOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (settingsRef.current && !settingsRef.current.contains(e.target as Node)) {
+        setSettingsOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSettingsOpen(false);
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [settingsOpen]);
 
   useEffect(() => {
     if (!highlightState.spec) return;
@@ -461,20 +582,187 @@ export function BibleParallelReader({
         </div>
       </div>
 
-      {/* Chapter Title */}
-      <div className="flex flex-wrap items-baseline justify-between gap-2 px-1">
-        <h2 className="font-display-serif text-2xl sm:text-3xl font-medium text-[var(--text-primary)]">
-          {currentBook.name} {chapter}
-        </h2>
-        <span className="text-xs text-[var(--text-muted)] tabular-nums">
-          {chapterAnnotations.length > 0
-            ? `${chapterAnnotations.length} ${
-                chapterAnnotations.length === 1
-                  ? 'anotação crítica com referências cruzadas'
-                  : 'anotações críticas com referências cruzadas'
-              }`
-            : 'Nenhuma anotação crítica catalogada neste capítulo'}
-        </span>
+      {/* Chapter Title & Reader Settings Gear */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+        <div>
+          <h2 className="font-display-serif text-2xl sm:text-3xl font-medium text-[var(--text-primary)]">
+            {currentBook.name} {chapter}
+          </h2>
+          <p className="text-xs text-[var(--text-muted)] tabular-nums mt-0.5">
+            {chapterAnnotations.length > 0
+              ? `${chapterAnnotations.length} ${
+                  chapterAnnotations.length === 1
+                    ? 'anotação crítica com referências cruzadas'
+                    : 'anotações críticas com referências cruzadas'
+                }`
+              : 'Nenhuma anotação crítica catalogada neste capítulo'}
+          </p>
+        </div>
+
+        {/* Top-right Settings Gear */}
+        <div ref={settingsRef} className="relative">
+          <button
+            type="button"
+            onClick={() => setSettingsOpen((o) => !o)}
+            aria-expanded={settingsOpen}
+            aria-label="Personalizar fonte, espaçamento e cor da leitura"
+            title="Personalizar leitura"
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
+              settingsOpen
+                ? 'bg-[var(--bg-elevated)] text-[var(--text-accent)] border-[var(--accent-focus)]'
+                : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border-[var(--border-strong)]'
+            }`}
+          >
+            <Settings className="w-4 h-4" aria-hidden="true" />
+            <span className="hidden sm:inline">Aparência</span>
+          </button>
+
+          {settingsOpen && (
+            <div
+              role="dialog"
+              aria-label="Configurações de leitura"
+              className="absolute right-0 mt-2 w-72 sm:w-80 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-4 shadow-2xl z-30 space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-[var(--text-primary)]">
+                  Personalizar leitura
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPrefs(DEFAULT_READER_PREFS)}
+                  className="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                >
+                  <RotateCcw className="w-3 h-3" aria-hidden="true" />
+                  Restaurar
+                </button>
+              </div>
+
+              {/* Font Family */}
+              <div className="space-y-1.5">
+                <span className="block text-[11px] font-medium text-[var(--text-muted)]">
+                  Fonte
+                </span>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {(
+                    [
+                      { id: 'serif', label: 'Serifa (Livro)' },
+                      { id: 'sans', label: 'Sem Serifa' },
+                    ] as const
+                  ).map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() =>
+                        setPrefs((p) => ({ ...p, fontFamily: f.id }))
+                      }
+                      className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                        prefs.fontFamily === f.id
+                          ? 'bg-amber-500/15 text-[var(--text-accent)] border-amber-500/45'
+                          : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Font Size */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="font-medium text-[var(--text-muted)]">
+                    Tamanho da fonte
+                  </span>
+                  <span className="text-[var(--text-primary)] tabular-nums font-semibold">
+                    {prefs.fontSize}px
+                  </span>
+                </div>
+                <div className="grid grid-cols-5 gap-1">
+                  {[15, 17, 18, 20, 23].map((sz) => (
+                    <button
+                      key={sz}
+                      type="button"
+                      onClick={() => setPrefs((p) => ({ ...p, fontSize: sz }))}
+                      className={`py-1.5 rounded-lg text-xs font-medium border tabular-nums transition-colors cursor-pointer ${
+                        prefs.fontSize === sz
+                          ? 'bg-amber-500/15 text-[var(--text-accent)] border-amber-500/45'
+                          : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
+                      }`}
+                    >
+                      {sz}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Line Height */}
+              <div className="space-y-1.5">
+                <span className="block text-[11px] font-medium text-[var(--text-muted)]">
+                  Espaçamento entre linhas
+                </span>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(
+                    [
+                      { val: 1.55, label: 'Compacto' },
+                      { val: 1.85, label: 'Confortável' },
+                      { val: 2.2, label: 'Amplo' },
+                    ] as const
+                  ).map((lh) => (
+                    <button
+                      key={lh.val}
+                      type="button"
+                      onClick={() =>
+                        setPrefs((p) => ({ ...p, lineHeight: lh.val }))
+                      }
+                      className={`py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                        prefs.lineHeight === lh.val
+                          ? 'bg-amber-500/15 text-[var(--text-accent)] border-amber-500/45'
+                          : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
+                      }`}
+                    >
+                      {lh.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Reading Color Theme */}
+              <div className="space-y-1.5">
+                <span className="block text-[11px] font-medium text-[var(--text-muted)]">
+                  Cor de fundo da leitura
+                </span>
+                <div className="grid grid-cols-5 gap-1.5">
+                  {(
+                    Object.entries(READER_THEMES) as Array<
+                      [ReaderThemeId, (typeof READER_THEMES)[ReaderThemeId]]
+                    >
+                  ).map(([id, t]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setPrefs((p) => ({ ...p, theme: id }))}
+                      title={t.label}
+                      className={`flex flex-col items-center gap-1 p-1.5 rounded-lg border text-[10px] transition-colors cursor-pointer ${
+                        prefs.theme === id
+                          ? 'border-[var(--accent-focus)] text-[var(--text-primary)] font-semibold'
+                          : 'border-[var(--border-subtle)] text-[var(--text-muted)]'
+                      }`}
+                    >
+                      <span
+                        className="w-5 h-5 rounded-full border border-slate-500/40"
+                        style={{ background: t.swatch }}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate w-full text-center">
+                        {t.label}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Running Prose Reading Area (Texto Corrido com Referências Cruzadas) */}
@@ -502,6 +790,11 @@ export function BibleParallelReader({
           )}
 
           <div
+            style={
+              prefs.theme !== 'auto'
+                ? { backgroundColor: READER_THEMES[prefs.theme].bg }
+                : undefined
+            }
             className={`grid ${
               isParallel ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'
             }`}
@@ -522,6 +815,7 @@ export function BibleParallelReader({
                   chapterAnnotations={chapterAnnotations}
                   highlightedVerseSpec={highlightState.spec}
                   highlightTick={highlightState.tick}
+                  prefs={prefs}
                   onSelectVerseNote={handleSelectVerseNote}
                 />
               </div>
@@ -541,6 +835,7 @@ export function BibleParallelReader({
                   chapterAnnotations={chapterAnnotations}
                   highlightedVerseSpec={highlightState.spec}
                   highlightTick={highlightState.tick}
+                  prefs={prefs}
                   onSelectVerseNote={handleSelectVerseNote}
                   mutedText
                 />
