@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUp,
   ArrowUpDown,
@@ -50,27 +50,58 @@ export function App() {
   const [entries, setEntries] = useState<AnnotationEntry[]>([]);
   const [entriesLoading, setEntriesLoading] = useState(true);
   const [entriesError, setEntriesError] = useState<string | null>(null);
+  // Guarda de disparo único do carregamento preguiçoso (o fetch em si
+  // continua com cache em `loadEntriesOnce`, no módulo).
+  const entriesLoadStartedRef = useRef(false);
 
-  useEffect(() => {
-    let active = true;
+  // Dispara o carregamento do entries.json (9,1 MB) uma única vez. Em caso
+  // de falha, a guarda é liberada para permitir uma nova tentativa.
+  const ensureEntriesLoaded = useCallback(() => {
+    if (entriesLoadStartedRef.current) return;
+    entriesLoadStartedRef.current = true;
 
     loadEntriesOnce()
       .then((data) => {
-        if (!active) return;
         setEntries(data);
         setEntriesLoading(false);
       })
       .catch(() => {
-        if (!active) return;
         entriesCachePromise = null;
+        entriesLoadStartedRef.current = false;
         setEntriesError('Não foi possível carregar as anotações bíblicas.');
         setEntriesLoading(false);
       });
+  }, []);
+
+  // Carregamento preguiçoso (B6, parte segura): o entries.json só é buscado
+  // depois da primeira pintura — na primeira interação do usuário ou quando
+  // o navegador ficar ocioso (no máximo 2 s) — para o download de 9,1 MB e
+  // o JSON.parse (~100 ms na thread principal) não competirem com a
+  // renderização inicial. Sem interação, o conteúdo aparece sozinho em até
+  // ~2 s; com interação, carrega na hora.
+  useEffect(() => {
+    const trigger = () => ensureEntriesLoaded();
+
+    window.addEventListener('pointerdown', trigger, { once: true });
+    window.addEventListener('keydown', trigger, { once: true });
+
+    let cancelIdle: (() => void) | undefined;
+    if (typeof window.requestIdleCallback === 'function') {
+      const idleId = window.requestIdleCallback(trigger, { timeout: 2000 });
+      cancelIdle = () => window.cancelIdleCallback(idleId);
+    } else {
+      // Safari e outros sem requestIdleCallback: agenda logo após a tarefa
+      // atual, sem bloquear a primeira pintura.
+      const timerId = window.setTimeout(trigger, 0);
+      cancelIdle = () => window.clearTimeout(timerId);
+    }
 
     return () => {
-      active = false;
+      window.removeEventListener('pointerdown', trigger);
+      window.removeEventListener('keydown', trigger);
+      cancelIdle?.();
     };
-  }, []);
+  }, [ensureEntriesLoaded]);
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('arcos');
   const [category, setCategory] = useState<CategoryId | 'all'>('all');
@@ -227,7 +258,7 @@ export function App() {
                   Cânon Crítico
                 </h1>
                 <span className="hidden sm:inline-block px-2 py-0.5 rounded-md text-[11px] font-medium bg-[var(--bg-elevated)] text-[var(--text-secondary)] tabular-nums">
-                  {entries.length.toLocaleString('pt-BR')} anotações
+                  {entriesLoading ? '…' : entries.length.toLocaleString('pt-BR')} anotações
                 </span>
               </div>
               {!isScrolled && (
@@ -614,9 +645,16 @@ export function App() {
         {entriesError && (
           <div
             role="alert"
-            className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs sm:text-sm text-rose-400"
+            className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs sm:text-sm text-rose-400 flex flex-wrap items-center justify-between gap-2"
           >
-            {entriesError}
+            <span>{entriesError}</span>
+            <button
+              type="button"
+              onClick={ensureEntriesLoaded}
+              className="px-2.5 py-1 rounded-lg text-xs font-medium border border-rose-500/40 hover:bg-rose-500/10 transition-colors cursor-pointer"
+            >
+              Tentar novamente
+            </button>
           </div>
         )}
 
