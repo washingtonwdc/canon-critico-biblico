@@ -174,7 +174,7 @@ export function StatsSection({
                   key={book.id}
                   type="button"
                   onClick={() => onFilterByBook(book.id)}
-                  className="w-full group grid grid-cols-[110px_1fr_48px] sm:grid-cols-[135px_1fr_56px] items-center gap-3 text-left rounded-lg py-1 px-1.5 -mx-1.5 hover:bg-[var(--bg-elevated)]/80 transition-colors cursor-pointer"
+                  className="w-full group grid grid-cols-[96px_1fr_40px] sm:grid-cols-[135px_1fr_56px] items-center gap-2.5 sm:gap-3 text-left rounded-lg py-1 px-1.5 -mx-1.5 hover:bg-[var(--bg-elevated)]/80 transition-colors cursor-pointer"
                 >
                   <span className="text-xs sm:text-sm font-medium text-[var(--text-primary)] truncate flex items-center gap-1.5">
                     <span className="text-[10px] text-[var(--text-muted)] w-5 shrink-0">

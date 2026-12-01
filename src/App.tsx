@@ -93,8 +93,8 @@ export function App() {
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      setIsScrolled(y > 80);
-      setShowBackToTop(y > 480);
+      setIsScrolled(y > 40);
+      setShowBackToTop(y > 420);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -373,20 +373,20 @@ export function App() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5"
+        className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-5"
       >
         {/* Category, Book & Sort Filter Bar */}
         {(activeTab === 'arcos' || activeTab === 'catalogo') && (
           <section
             aria-label="Filtros por categoria, livro e ordenação"
-            className="flex flex-col gap-3"
+            className="flex flex-col gap-2.5 sm:gap-3"
           >
-            {/* Category pills */}
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Category pills: single-row scroll on compact mobile, wrap on sm+ */}
+            <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
               <button
                 type="button"
                 onClick={() => setCategory('all')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
                   category === 'all'
                     ? 'bg-[var(--text-primary)] text-[var(--bg-canvas)] border-transparent'
                     : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
@@ -418,7 +418,7 @@ export function App() {
                           }
                         : undefined
                     }
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                    className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
                       isActive
                         ? ''
                         : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'

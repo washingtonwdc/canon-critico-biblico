@@ -271,7 +271,7 @@ export function ComparisonDrawer({
                 </h2>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                 <label htmlFor="drawer-v1" className="sr-only">
                   Versão principal
                 </label>
@@ -281,7 +281,7 @@ export function ComparisonDrawer({
                   onChange={(e) =>
                     setPrimaryVersion(e.target.value as BibleVersionId)
                   }
-                  className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-elevated)] text-[var(--text-accent)] border border-[var(--border-strong)] cursor-pointer"
+                  className="w-full sm:w-auto max-w-full px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-elevated)] text-[var(--text-accent)] border border-[var(--border-strong)] cursor-pointer"
                 >
                   {BIBLE_VERSION_LIST.map((v) => (
                     <option key={v.id} value={v.id}>

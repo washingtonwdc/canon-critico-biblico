@@ -387,6 +387,7 @@ export function ArcDiagram({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
+        style={{ touchAction: zoom > 1 ? 'none' : 'pan-y' }}
         className={`relative w-full select-none ${
           zoom > 1 ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-default'
         }`}
@@ -395,7 +396,7 @@ export function ArcDiagram({
           role="img"
           aria-label="Gráfico de arcos conectando passagens bíblicas por livro e capítulo"
           viewBox={`${viewOrigin.x} ${viewOrigin.y} ${viewWidth} ${viewHeight}`}
-          className="w-full h-[275px] sm:h-[340px] lg:h-[400px] block"
+          className="w-full h-[220px] sm:h-[310px] md:h-[350px] lg:h-[385px] max-h-[46dvh] block"
           preserveAspectRatio="xMidYMid meet"
         >
           {/* Subtle horizontal height guides */}

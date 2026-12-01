@@ -337,7 +337,7 @@ export function BibleParallelReader({
             id="reader-book"
             value={currentBook.id}
             onChange={(e) => handleBookChange(e.target.value)}
-            className="px-3 py-1.5 rounded-lg text-sm font-medium bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-strong)] cursor-pointer"
+            className="flex-1 sm:flex-none min-w-0 px-3 py-1.5 rounded-lg text-sm font-medium bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-strong)] cursor-pointer"
           >
             <optgroup label="Antigo Testamento">
               {books
@@ -403,8 +403,8 @@ export function BibleParallelReader({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5">
-            <Columns2 className="w-4 h-4 text-[var(--text-muted)]" aria-hidden="true" />
+          <div className="flex items-center gap-1.5 w-full sm:w-auto">
+            <Columns2 className="w-4 h-4 text-[var(--text-muted)] shrink-0" aria-hidden="true" />
             <label htmlFor="reader-v1" className="sr-only">
               Versão principal
             </label>
@@ -412,7 +412,7 @@ export function BibleParallelReader({
               id="reader-v1"
               value={leftVersion}
               onChange={(e) => setLeftVersion(e.target.value as BibleVersionId)}
-              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-elevated)] text-[var(--text-accent)] border border-[var(--border-strong)] cursor-pointer"
+              className="w-full sm:w-auto max-w-full px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-elevated)] text-[var(--text-accent)] border border-[var(--border-strong)] cursor-pointer"
             >
               {BIBLE_VERSION_LIST.map((v) => (
                 <option key={v.id} value={v.id}>
@@ -434,7 +434,7 @@ export function BibleParallelReader({
             </button>
           )}
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 w-full sm:w-auto">
             <label htmlFor="reader-v2" className="sr-only">
               Versão paralela
             </label>
@@ -444,7 +444,7 @@ export function BibleParallelReader({
               onChange={(e) =>
                 setRightVersion(e.target.value as BibleVersionId | 'none')
               }
-              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-elevated)] text-[var(--text-accent-sky)] border border-[var(--border-strong)] cursor-pointer"
+              className="w-full sm:w-auto max-w-full px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-elevated)] text-[var(--text-accent-sky)] border border-[var(--border-strong)] cursor-pointer"
             >
               <option value="none">Modo coluna única</option>
               {BIBLE_VERSION_LIST.map((v) => (
@@ -524,7 +524,11 @@ export function BibleParallelReader({
             </article>
 
             {isParallel && (
-              <article className="px-6 sm:px-8 py-6 sm:py-8 border-t md:border-t-0 md:border-l border-[var(--border-subtle)] bg-[var(--bg-surface)]/25">
+              <article className="px-5 sm:px-8 py-6 sm:py-8 border-t md:border-t-0 md:border-l border-[var(--border-subtle)] bg-[var(--bg-surface)]/25">
+                <p className="md:hidden text-xs font-semibold text-[var(--text-accent-sky)] mb-3">
+                  {BIBLE_VERSIONS[rightVersion].code} —{' '}
+                  {BIBLE_VERSIONS[rightVersion].name}
+                </p>
                 <RunningChapterText
                   verses={rightVerses}
                   bookId={currentBook.id}
