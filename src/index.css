@@ -96,6 +96,22 @@
   }
 }
 
+.verse-hover-trail {
+  border-radius: 9999px;
+  padding: 0.06rem 0.25rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background-color: transparent;
+  box-shadow: 0 0 0 0 transparent;
+  transition: background-color 1.8s ease-out, box-shadow 1.8s ease-out;
+}
+
+.verse-hover-trail:hover {
+  background-color: var(--highlight-oval-bg);
+  box-shadow: 0 0 0 2px var(--highlight-oval-ring);
+  transition: background-color 90ms ease-in, box-shadow 90ms ease-in;
+}
+
 .verse-temp-highlight {
   border-radius: 9999px;
   padding: 0.08rem 0.45rem;

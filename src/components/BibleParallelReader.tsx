@@ -166,7 +166,11 @@ function RunningChapterText({
             )}
             <span
               key={isTempHighlighted ? `hl-${verseNum}-${highlightTick}` : `txt-${verseNum}`}
-              className={isTempHighlighted ? 'verse-temp-highlight' : undefined}
+              className={
+                isTempHighlighted
+                  ? 'verse-temp-highlight'
+                  : 'verse-hover-trail'
+              }
             >
               {verseText}
             </span>
