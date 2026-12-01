@@ -14,7 +14,6 @@ import {
   X,
 } from 'lucide-react';
 import booksData from './data/books.json';
-import entriesData from './data/entries.json';
 import { CATEGORIES, CATEGORY_LIST } from './data/categories';
 import type { AnnotationEntry, Book, CategoryId, SortMode } from './types/bible';
 import type { BibleVersionId } from './utils/bibleVersions';
@@ -32,7 +31,37 @@ const QUICK_SEARCHES = ['Dilúvio', 'Judas', 'Gênesis', 'Davi', 'Jesus', 'Mois�
 
 export function App() {
   const books = booksData as Book[];
-  const entries = entriesData as AnnotationEntry[];
+  const [entries, setEntries] = useState<AnnotationEntry[]>([]);
+  const [entriesLoading, setEntriesLoading] = useState(true);
+  const [entriesError, setEntriesError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const base = import.meta.env.BASE_URL ?? '/';
+    const url = `${base.endsWith('/') ? base : `${base}/`}data/entries.json`;
+
+    fetch(url)
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        return res.json() as Promise<AnnotationEntry[]>;
+      })
+      .then((data) => {
+        if (!active) return;
+        setEntries(data);
+        setEntriesLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setEntriesError('Não foi possível carregar as anotações bíblicas.');
+        setEntriesLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('arcos');
   const [category, setCategory] = useState<CategoryId | 'all'>('all');
@@ -554,6 +583,30 @@ export function App() {
               </strong>{' '}
               {CATEGORIES[category].description}
             </p>
+          </div>
+        )}
+
+        {/* Loading / Error Banner for async entries.json */}
+        {entriesLoading && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 flex items-center gap-3 text-xs sm:text-sm text-[var(--text-secondary)]"
+          >
+            <span
+              className="w-4 h-4 rounded-full border-2 border-[var(--text-accent)] border-t-transparent animate-spin shrink-0"
+              aria-hidden="true"
+            />
+            <span>Carregando 8.415 anotações críticas do Cânon…</span>
+          </div>
+        )}
+
+        {entriesError && (
+          <div
+            role="alert"
+            className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs sm:text-sm text-rose-400"
+          >
+            {entriesError}
           </div>
         )}
 
