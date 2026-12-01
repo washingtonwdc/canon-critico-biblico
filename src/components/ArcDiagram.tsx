@@ -54,7 +54,15 @@ export function ArcDiagram({
   const ntBoundaryX = PADDING_X + ntStartNorm * PLOT_WIDTH;
 
   const arcItems = useMemo(() => {
-    return entries.map((entry) => {
+    const items: Array<{
+      entry: AnnotationEntry;
+      xs: number[];
+      arcs: Array<{ d: string; x1: number; x2: number }>;
+    }> = [];
+    const seenPins = new Set<string>();
+    const dedupPins = entries.length > 1500;
+
+    for (const entry of entries) {
       const xs = entry.passages.map(
         (p) => PADDING_X + getPassageNormalizedX(p.bookId, p.chapter, byId) * PLOT_WIDTH
       );
@@ -65,7 +73,6 @@ export function ArcDiagram({
         for (let i = 1; i < xs.length; i++) {
           const targetX = xs[i];
           const dx = Math.abs(targetX - anchorX);
-          // Height proportional to span, capped safely inside SVG top margin
           const arcHeight = Math.min(350, Math.max(28, dx * 0.48));
           const midX = (anchorX + targetX) / 2;
           const ctrlY = BASELINE_Y - arcHeight;
@@ -75,14 +82,19 @@ export function ArcDiagram({
             d: `M ${anchorX.toFixed(1)} ${BASELINE_Y} Q ${midX.toFixed(1)} ${ctrlY.toFixed(1)} ${targetX.toFixed(1)} ${BASELINE_Y}`,
           });
         }
+        items.push({ entry, xs, arcs });
+      } else if (entry.passages[0]) {
+        if (dedupPins) {
+          const p = entry.passages[0];
+          const key = `${entry.category}:${p.bookId}:${p.chapter}`;
+          if (seenPins.has(key)) continue;
+          seenPins.add(key);
+        }
+        items.push({ entry, xs, arcs });
       }
+    }
 
-      return {
-        entry,
-        xs,
-        arcs,
-      };
-    });
+    return items;
   }, [entries, byId]);
 
   const clampPan = (nextPanX: number, targetZoom: number) => {
