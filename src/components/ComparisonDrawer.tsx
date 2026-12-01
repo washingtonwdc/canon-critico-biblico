@@ -1,12 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
+  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Columns2,
+  Copy,
   ExternalLink,
+  Link2,
+  NotebookPen,
+  Star,
   Tag,
+  Trash2,
   X,
 } from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
@@ -39,6 +45,14 @@ interface ComparisonDrawerProps {
     v2: BibleVersionId | 'none',
     verse?: string
   ) => void;
+  /** [plano B2] Favorito da entrada aberta (só localStorage). */
+  isFavorite: boolean;
+  onToggleFavorite: () => void;
+  /** [plano B2] Anotação do usuário sobre a entrada aberta. */
+  note: string;
+  onSaveNote: (text: string) => void;
+  /** [plano B1] URL absoluta do estado atual, para o botão "copiar link". */
+  shareUrl: string;
 }
 
 function HighlightedText({
@@ -89,6 +103,11 @@ export function ComparisonDrawer({
   onNext,
   onSelectTag,
   onOpenChapter,
+  isFavorite,
+  onToggleFavorite,
+  note,
+  onSaveNote,
+  shareUrl,
 }: ComparisonDrawerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const pressedOutsideRef = useRef(false);
@@ -98,6 +117,19 @@ export function ComparisonDrawer({
   const [loadedBibles, setLoadedBibles] = useState<
     Partial<Record<BibleVersionId, RawBibleBook[]>>
   >({});
+
+  // [plano B2] Rascunho da anotação; sincronizado ao trocar de entrada.
+  const [noteDraft, setNoteDraft] = useState(note);
+  const [noteEntryId, setNoteEntryId] = useState<string | null>(entry?.id ?? null);
+  // [plano B1/B12] Feedback visual de "copiado" (link ou exportação).
+  const [copied, setCopied] = useState<'link' | 'export' | null>(null);
+
+  // Ao trocar de entrada, o rascunho volta a ser a anotação salva dela.
+  if (entry?.id !== noteEntryId) {
+    setNoteEntryId(entry?.id ?? null);
+    setNoteDraft(note);
+    setCopied(null);
+  }
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -192,6 +224,56 @@ export function ComparisonDrawer({
   );
   const isParallel = parallelVersion !== 'none';
 
+  // [plano B1/B12] Copia para a área de transferência com fallback para
+  // navegadores sem Clipboard API (ex.: contexto não seguro).
+  const copyText = async (text: string, kind: 'link' | 'export') => {
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch {
+        ok = false;
+      }
+    }
+    if (!ok) return;
+    setCopied(kind);
+    window.setTimeout(() => setCopied((c) => (c === kind ? null : c)), 2500);
+  };
+
+  // [plano B12] Texto formatado da entrada para copiar/compartilhar.
+  const buildExportText = (): string => {
+    if (!entry || !category) return '';
+    const lines = [
+      entry.title,
+      `Categoria: ${category.label}`,
+      `Referências: ${entry.passages.map((p) => p.ref).join(' · ')}`,
+      '',
+      analyticalSummary,
+      '',
+      ...entry.passages.map(
+        (p) =>
+          `${p.ref} (${BIBLE_VERSIONS[primaryVersion].code}): “${resolvePassageText(p, primaryVersion)}”`,
+      ),
+    ];
+    if (entry.sabUrl) lines.push('', `Fonte: ${entry.sabUrl}`);
+    lines.push(
+      '',
+      `Link: ${shareUrl}`,
+      'Cânon Crítico — Atlas Interativo de Contradições e Anotações Bíblicas',
+    );
+    return lines.join('\n');
+  };
+
   return (
     <dialog
       ref={dialogRef}
@@ -240,14 +322,82 @@ export function ComparisonDrawer({
               </h1>
             </div>
 
-            <button
-              type="button"
-              onClick={() => dialogRef.current?.close()}
-              aria-label="Fechar painel de comparação"
-              className="shrink-0 p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
-            >
-              <X className="w-5 h-5" aria-hidden="true" />
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {/* [plano B2] Favoritar esta entrada (só localStorage). */}
+              <button
+                type="button"
+                onClick={onToggleFavorite}
+                aria-pressed={isFavorite}
+                aria-label={isFavorite ? 'Remover dos favoritos' : 'Favoritar esta entrada'}
+                title={isFavorite ? 'Remover dos favoritos' : 'Favoritar esta entrada'}
+                className={`p-2 rounded-lg border transition-colors cursor-pointer ${
+                  isFavorite
+                    ? 'border-amber-500/40 bg-amber-500/20 text-amber-300'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'
+                }`}
+              >
+                <Star
+                  className="w-5 h-5"
+                  aria-hidden="true"
+                  fill={isFavorite ? 'currentColor' : 'none'}
+                />
+              </button>
+
+              {/* [plano B1] Copiar link profundo desta entrada. */}
+              <button
+                type="button"
+                onClick={() => void copyText(shareUrl, 'link')}
+                aria-label="Copiar link desta entrada"
+                title="Copiar link desta entrada"
+                className="inline-flex items-center gap-1.5 p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+              >
+                {copied === 'link' ? (
+                  <>
+                    <Check className="w-5 h-5 text-emerald-400" aria-hidden="true" />
+                    <span className="hidden sm:inline text-xs font-medium text-emerald-400">
+                      Copiado!
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Link2 className="w-5 h-5" aria-hidden="true" />
+                    <span className="hidden sm:inline text-xs font-medium">Copiar link</span>
+                  </>
+                )}
+              </button>
+
+              {/* [plano B12] Exportar: copiar o texto formatado da entrada. */}
+              <button
+                type="button"
+                onClick={() => void copyText(buildExportText(), 'export')}
+                aria-label="Copiar texto formatado desta entrada"
+                title="Copiar texto formatado desta entrada"
+                className="inline-flex items-center gap-1.5 p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+              >
+                {copied === 'export' ? (
+                  <>
+                    <Check className="w-5 h-5 text-emerald-400" aria-hidden="true" />
+                    <span className="hidden sm:inline text-xs font-medium text-emerald-400">
+                      Copiado!
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-5 h-5" aria-hidden="true" />
+                    <span className="hidden sm:inline text-xs font-medium">Exportar</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => dialogRef.current?.close()}
+                aria-label="Fechar painel de comparação"
+                className="shrink-0 p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </div>
           </header>
 
           {/* Scrollable Body */}
@@ -572,6 +722,56 @@ export function ComparisonDrawer({
                 </a>
               )}
             </div>
+
+            {/* [plano B2] Minha anotação — só neste navegador (localStorage). */}
+            <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-4 sm:p-5">
+              <h2 className="flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                <NotebookPen className="w-4 h-4 text-[var(--text-accent)]" aria-hidden="true" />
+                Minha anotação
+                <span className="font-normal text-[var(--text-muted)]">
+                  — salva só neste navegador
+                </span>
+              </h2>
+              <label htmlFor="user-note" className="sr-only">
+                Sua anotação sobre esta entrada
+              </label>
+              <textarea
+                id="user-note"
+                value={noteDraft}
+                onChange={(e) => setNoteDraft(e.target.value)}
+                rows={3}
+                placeholder="Escreva sua anotação sobre esta entrada..."
+                className="mt-2 w-full px-3 py-2 rounded-lg text-sm bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-subtle)] focus:border-[var(--accent-focus)] transition-colors resize-y"
+              />
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => onSaveNote(noteDraft)}
+                  disabled={noteDraft === note}
+                  className="px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500/15 text-amber-200 border border-amber-500/35 hover:bg-amber-500/25 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                >
+                  Salvar anotação
+                </button>
+                {note && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNoteDraft('');
+                      onSaveNote('');
+                    }}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    Excluir
+                  </button>
+                )}
+                {noteDraft !== note && (
+                  <span className="text-[11px] text-[var(--text-muted)]">
+                    Alterações não salvas
+                  </span>
+                )}
+              </div>
+            </section>
           </div>
 
           {/* Footer Navigation */}
