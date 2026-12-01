@@ -144,16 +144,18 @@ export function ComparisonDrawer({
     }
   }, [entry]);
 
-  // Lazy-load any requested Bible version (e.g. 'aa' or full 'nvi'/'acf')
+  // Lazy-load any requested Bible version among the 10 PT-BR translations
   useEffect(() => {
     if (!entry) return;
     const needed: BibleVersionId[] = [];
-    if (primaryVersion === 'aa' && !loadedBibles.aa) needed.push('aa');
-    if (parallelVersion === 'aa' && !loadedBibles.aa) needed.push('aa');
-    if (primaryVersion === 'nvi' && !loadedBibles.nvi) needed.push('nvi');
-    if (primaryVersion === 'acf' && !loadedBibles.acf) needed.push('acf');
-    if (parallelVersion === 'nvi' && !loadedBibles.nvi) needed.push('nvi');
-    if (parallelVersion === 'acf' && !loadedBibles.acf) needed.push('acf');
+    if (!loadedBibles[primaryVersion]) needed.push(primaryVersion);
+    if (
+      parallelVersion !== 'none' &&
+      parallelVersion !== primaryVersion &&
+      !loadedBibles[parallelVersion]
+    ) {
+      needed.push(parallelVersion);
+    }
 
     if (needed.length === 0) return;
 

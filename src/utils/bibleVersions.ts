@@ -1,4 +1,14 @@
-export type BibleVersionId = 'nvi' | 'acf' | 'aa';
+export type BibleVersionId =
+  | 'nvi'
+  | 'ntlh'
+  | 'acf'
+  | 'ara'
+  | 'arc'
+  | 'naa'
+  | 'nvt'
+  | 'kja'
+  | 'as21'
+  | 'aa';
 
 export interface BibleVersionMeta {
   id: BibleVersionId;
@@ -12,10 +22,45 @@ export const BIBLE_VERSIONS: Record<BibleVersionId, BibleVersionMeta> = {
     code: 'NVI',
     name: 'Nova Versão Internacional',
   },
+  ntlh: {
+    id: 'ntlh',
+    code: 'NTLH',
+    name: 'Nova Tradução na Linguagem de Hoje',
+  },
   acf: {
     id: 'acf',
     code: 'ACF',
     name: 'Almeida Corrigida Fiel',
+  },
+  ara: {
+    id: 'ara',
+    code: 'ARA',
+    name: 'Almeida Revista e Atualizada',
+  },
+  arc: {
+    id: 'arc',
+    code: 'ARC',
+    name: 'Almeida Revista e Corrigida',
+  },
+  naa: {
+    id: 'naa',
+    code: 'NAA',
+    name: 'Nova Almeida Atualizada',
+  },
+  nvt: {
+    id: 'nvt',
+    code: 'NVT',
+    name: 'Nova Versão Transformadora',
+  },
+  kja: {
+    id: 'kja',
+    code: 'KJA',
+    name: 'King James Atualizada',
+  },
+  as21: {
+    id: 'as21',
+    code: 'AS21',
+    name: 'Almeida Século 21',
   },
   aa: {
     id: 'aa',
@@ -26,7 +71,14 @@ export const BIBLE_VERSIONS: Record<BibleVersionId, BibleVersionMeta> = {
 
 export const BIBLE_VERSION_LIST: BibleVersionMeta[] = [
   BIBLE_VERSIONS.nvi,
+  BIBLE_VERSIONS.ntlh,
   BIBLE_VERSIONS.acf,
+  BIBLE_VERSIONS.ara,
+  BIBLE_VERSIONS.arc,
+  BIBLE_VERSIONS.naa,
+  BIBLE_VERSIONS.nvt,
+  BIBLE_VERSIONS.kja,
+  BIBLE_VERSIONS.as21,
   BIBLE_VERSIONS.aa,
 ];
 
