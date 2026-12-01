@@ -120,6 +120,16 @@
   animation: verse-oval-fade 30s ease-out forwards;
 }
 
+/* U5: destaque persistente do versículo (não some sozinho). */
+.verse-persistent-highlight {
+  border-radius: 9999px;
+  padding: 0.08rem 0.45rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background-color: var(--highlight-oval-bg);
+  box-shadow: 0 0 0 2px var(--highlight-oval-ring);
+}
+
 @supports not (scrollbar-color: auto) {
   ::-webkit-scrollbar {
     width: 10px;
