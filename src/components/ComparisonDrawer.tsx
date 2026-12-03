@@ -840,7 +840,20 @@ export function ComparisonDrawer({
                   />
                 </summary>
                 <div className="px-4 sm:px-5 pb-4 pt-3 border-t border-[var(--border-subtle)] print:border-0 print:p-0">
-                  <ContextPanel entry={entry} />
+                  <ContextPanel
+                    entry={entry}
+                    books={Object.values(booksById)}
+                    onOpenPassage={(targetBookId, targetChapter, targetVerse) => {
+                      onOpenChapter(
+                        targetBookId,
+                        targetChapter,
+                        primaryVersion,
+                        parallelVersion,
+                        targetVerse
+                      );
+                      dialogRef.current?.close();
+                    }}
+                  />
                 </div>
               </details>
 

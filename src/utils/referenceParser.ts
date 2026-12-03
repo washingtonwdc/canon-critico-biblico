@@ -18,6 +18,84 @@ export interface ParsedBibleReference {
   end: { bookId: string; order: number; chapter: number; verse: number };
 }
 
+export interface ExtractedBibleTarget {
+  bookId: string;
+  bookName: string;
+  chapter: number;
+  verse?: string;
+  label: string;
+}
+
+export function extractBibleReferences(
+  input: string,
+  books: Book[]
+): ExtractedBibleTarget[] {
+  const text = input.trim();
+  if (!text) return [];
+
+  const parsed = parser.parse(text).osis_and_indices() as Array<{
+    osis: string;
+    indices: [number, number];
+  }>;
+  if (parsed.length === 0) return [];
+
+  const grouped = new Map<
+    string,
+    { bookId: string; bookName: string; chapter: number; verseParts: string[] }
+  >();
+
+  for (const item of parsed) {
+    for (const osis of item.osis.split(',')) {
+      const ref = parseOsis(osis, books);
+      if (!ref) continue;
+      const book = books.find((b) => b.id === ref.start.bookId);
+      if (!book) continue;
+
+      const hasExplicitVerse = /\.\d+\.\d+/.test(osis);
+      const chapter = ref.start.chapter;
+      const key = `${book.id}:${chapter}`;
+      let entry = grouped.get(key);
+      if (!entry) {
+        entry = {
+          bookId: book.id,
+          bookName: book.name,
+          chapter,
+          verseParts: [],
+        };
+        grouped.set(key, entry);
+      }
+
+      if (hasExplicitVerse) {
+        const endVerse =
+          ref.end.bookId === ref.start.bookId && ref.end.chapter === chapter
+            ? ref.end.verse
+            : ref.start.verse;
+        const part =
+          endVerse > ref.start.verse
+            ? `${ref.start.verse}-${endVerse}`
+            : `${ref.start.verse}`;
+        if (!entry.verseParts.includes(part)) {
+          entry.verseParts.push(part);
+        }
+      }
+    }
+  }
+
+  return Array.from(grouped.values()).map((g) => {
+    const verse = g.verseParts.length > 0 ? g.verseParts.join(', ') : undefined;
+    const label = verse
+      ? `${g.bookName} ${g.chapter}:${verse}`
+      : `${g.bookName} ${g.chapter}`;
+    return {
+      bookId: g.bookId,
+      bookName: g.bookName,
+      chapter: g.chapter,
+      verse,
+      label,
+    };
+  });
+}
+
 interface Location {
   order: number;
   chapter: number;

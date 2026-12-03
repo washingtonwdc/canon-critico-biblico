@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown, Clock, ExternalLink, ShieldCheck } from 'lucide-react';
-import type { AnnotationEntry } from '../types/bible';
+import { BookOpen, ChevronDown, Clock, ExternalLink, ShieldCheck } from 'lucide-react';
+import type { AnnotationEntry, Book } from '../types/bible';
 import crossReferenceData from '../data/entryCrossReferences.json';
 import { loadEntryContext, type EntryContextPayload } from '../utils/contextLoader';
-import { toOsisReference } from '../utils/referenceParser';
+import { extractBibleReferences, toOsisReference } from '../utils/referenceParser';
 
 interface ContextPanelProps {
   entry: AnnotationEntry;
+  books: Book[];
+  onOpenPassage?: (bookId: string, chapter: number, verse?: string) => void;
 }
 
 interface RelatedCrossReference {
@@ -53,7 +55,7 @@ const RESEARCH_GROUPS = [
   },
 ];
 
-export function ContextPanel({ entry }: ContextPanelProps) {
+export function ContextPanel({ entry, books, onOpenPassage }: ContextPanelProps) {
   const [activeTab, setActiveTab] = useState<'historical' | 'apologetic'>('historical');
   const [retryKey, setRetryKey] = useState(0);
   const [remoteState, setRemoteState] = useState<{
@@ -181,19 +183,55 @@ export function ContextPanel({ entry }: ContextPanelProps) {
                     Análise Comparativa de Fontes
                   </h4>
                   <div className="space-y-2">
-                    {historicalContext.historicalSources.map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] space-y-1 break-inside-avoid"
-                      >
-                        <span className="font-semibold text-[var(--text-primary)] text-xs">
-                          {item.source}
-                        </span>
-                        <p className="text-[var(--text-secondary)] leading-normal">
-                          {item.note}
-                        </p>
-                      </div>
-                    ))}
+                    {historicalContext.historicalSources.map((item, idx) => {
+                      const sourceTargets = onOpenPassage
+                        ? extractBibleReferences(item.source, books)
+                        : [];
+
+                      return (
+                        <div
+                          key={idx}
+                          className="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] space-y-1.5 break-inside-avoid"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-semibold text-[var(--text-primary)] text-xs">
+                              {item.source}
+                            </span>
+                            {sourceTargets.length > 0 && onOpenPassage && (
+                              <div className="flex flex-wrap items-center gap-2 print:hidden">
+                                {sourceTargets.map((target) => (
+                                  <button
+                                    key={`${target.bookId}-${target.chapter}-${target.verse ?? ''}`}
+                                    type="button"
+                                    onClick={() =>
+                                      onOpenPassage(
+                                        target.bookId,
+                                        target.chapter,
+                                        target.verse
+                                      )
+                                    }
+                                    title={`Abrir ${target.label} no leitor bíblico com destaque`}
+                                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--text-accent)] hover:underline underline-offset-4 cursor-pointer"
+                                  >
+                                    <BookOpen className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                    <span>
+                                      {sourceTargets.length > 1
+                                        ? `Abrir ${target.label}`
+                                        : target.verse
+                                          ? `Abrir cap. ${target.chapter} (v. ${target.verse})`
+                                          : `Abrir cap. ${target.chapter}`}
+                                    </span>
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                          <p className="text-[var(--text-secondary)] leading-normal">
+                            {item.note}
+                          </p>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}
