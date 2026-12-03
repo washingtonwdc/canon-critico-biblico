@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toPng } from 'html-to-image';
 import {
+  BookMarked,
   BookOpen,
   Check,
   ChevronDown,
@@ -14,13 +15,16 @@ import {
   ImageDown,
   Link2,
   Loader2,
+  Sparkles,
   Tag,
   X,
 } from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
+import { getTranslationDivergenceForEntry } from '../data/translationDivergences';
 import type { AnnotationEntry, Book } from '../types/bible';
 import { getDivergentTokenSet, normalizeText } from '../utils/bibleLayout';
 import { getAnalyticalSummary } from '../utils/contextAnalyzer';
+import { classifyTension } from '../utils/tensionClassifier';
 import {
   BIBLE_VERSION_LIST,
   BIBLE_VERSIONS,
@@ -46,6 +50,7 @@ interface ComparisonDrawerProps {
   onNext: () => void;
   onSelectEntry: (entry: AnnotationEntry) => void;
   onSelectTag: (tag: string) => void;
+  onOpenGlossary?: () => void;
   onOpenChapter: (
     bookId: string,
     chapter: number,
@@ -139,6 +144,7 @@ export function ComparisonDrawer({
   onNext,
   onSelectEntry,
   onSelectTag,
+  onOpenGlossary,
   onOpenChapter,
 }: ComparisonDrawerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -302,6 +308,14 @@ export function ComparisonDrawer({
   }, [entry, primaryVersion, resolvePassageText]);
 
   const category = entry ? CATEGORIES[entry.category] : null;
+  const tensionMeta = useMemo(
+    () => (entry ? classifyTension(entry) : null),
+    [entry]
+  );
+  const translationDivergence = useMemo(
+    () => (entry ? getTranslationDivergenceForEntry(entry) : null),
+    [entry]
+  );
   const analyticalSummary = useMemo(
     () => (entry ? getAnalyticalSummary(entry) : ''),
     [entry]
@@ -482,6 +496,19 @@ export function ComparisonDrawer({
                     <CategoryIcon category={entry.category} className="w-3.5 h-3.5" />
                     {category.label}
                   </span>
+                  {tensionMeta && (
+                    <span
+                      title={tensionMeta.description}
+                      className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border shrink-0"
+                      style={{
+                        color: tensionMeta.color,
+                        backgroundColor: tensionMeta.bgSubtle,
+                        borderColor: tensionMeta.borderSubtle,
+                      }}
+                    >
+                      {tensionMeta.shortLabel}
+                    </span>
+                  )}
                   <span className="hidden sm:inline text-xs text-[var(--text-muted)] tabular-nums">
                     {entry.passages.length}{' '}
                     {entry.passages.length === 1 ? 'passagem' : 'passagens comparadas'}
@@ -670,6 +697,36 @@ export function ComparisonDrawer({
                 <p className="text-[11px] text-[var(--text-muted)] -mt-3">
                   Termos e números divergentes entre as passagens estão destacados.
                 </p>
+              )}
+
+              {/* Manuscript / Translation Divergence Callout (ACF x NVI) */}
+              {translationDivergence && (
+                <div className="rounded-xl border border-sky-500/35 bg-sky-500/10 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 break-inside-avoid">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-accent-sky)]">
+                      <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>
+                        Divergência entre traduções: {translationDivergence.title}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                      {translationDivergence.note}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPrimaryVersion(translationDivergence.recommendedVersions[1]);
+                      setParallelVersion(translationDivergence.recommendedVersions[0]);
+                    }}
+                    className="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-elevated)] text-[var(--text-accent-sky)] border border-sky-500/40 hover:brightness-110 transition-all cursor-pointer print:hidden"
+                  >
+                    <Columns2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    Comparar{' '}
+                    {BIBLE_VERSIONS[translationDivergence.recommendedVersions[0]].code} ×{' '}
+                    {BIBLE_VERSIONS[translationDivergence.recommendedVersions[1]].code}
+                  </button>
+                </div>
               )}
 
               {/* Side-by-side Passages */}
@@ -961,17 +1018,33 @@ export function ComparisonDrawer({
                   ))}
                 </div>
 
-                {entry.sabUrl && (
-                  <a
-                    href={entry.sabUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-accent)] hover:opacity-80 underline underline-offset-4"
-                  >
-                    Ver referência original no SAB
-                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                  </a>
-                )}
+                <div className="flex flex-wrap items-center gap-3">
+                  {onOpenGlossary && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        dialogRef.current?.close();
+                        onOpenGlossary();
+                      }}
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-4 cursor-pointer"
+                    >
+                      <BookMarked className="w-3.5 h-3.5" aria-hidden="true" />
+                      Glossário exegético
+                    </button>
+                  )}
+
+                  {entry.sabUrl && (
+                    <a
+                      href={entry.sabUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-accent)] hover:opacity-80 underline underline-offset-4"
+                    >
+                      Ver referência original no SAB
+                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
               </div>
 
               {/* Print-Only Editorial Footer */}

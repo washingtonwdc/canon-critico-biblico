@@ -3,6 +3,7 @@ import {
   ArrowUp,
   ArrowUpDown,
   BarChart3,
+  BookMarked,
   BookOpen,
   ChevronDown,
   Columns2,
@@ -18,18 +19,27 @@ import {
 } from 'lucide-react';
 import booksData from './data/books.json';
 import { CATEGORIES, CATEGORY_LIST } from './data/categories';
+import { STUDY_TRACKS } from './data/studyTracks';
 import type { AnnotationEntry, Book, CategoryId, SortMode } from './types/bible';
 import type { BibleVersionId } from './utils/bibleVersions';
 import { filterEntries, sortEntries } from './utils/bibleLayout';
 import { entryMatchesBibleReferences, parseBibleReferences } from './utils/referenceParser';
+import {
+  classifyTension,
+  TENSION_LIST,
+  type TensionType,
+} from './utils/tensionClassifier';
 import { ArcDiagram } from './components/ArcDiagram';
 import { AtlasSplashSkeleton } from './components/AtlasSplashSkeleton';
 import { BibleParallelReader } from './components/BibleParallelReader';
 import { CatalogView } from './components/CatalogView';
 import { CategoryIcon } from './components/CategoryIcon';
 import { ComparisonDrawer } from './components/ComparisonDrawer';
+import { CompositionTimeline } from './components/CompositionTimeline';
+import { GlossaryModal } from './components/GlossaryModal';
 import { MethodologyModal } from './components/MethodologyModal';
 import { StatsSection } from './components/StatsSection';
+import { StudyTracksBar } from './components/StudyTracksBar';
 
 type ActiveTab = 'arcos' | 'catalogo' | 'biblia' | 'estatisticas';
 type OutrosSubthemeId =
@@ -162,7 +172,10 @@ export function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('arcos');
   const [category, setCategory] = useState<CategoryId | 'all'>('all');
   const [outrosSubtheme, setOutrosSubtheme] = useState<OutrosSubthemeId>('all');
+  const [tensionFilter, setTensionFilter] = useState<TensionType | 'all'>('all');
+  const [activeTrackId, setActiveTrackId] = useState<string | null>(null);
   const [methodologyOpen, setMethodologyOpen] = useState(false);
+  const [glossaryOpen, setGlossaryOpen] = useState(false);
   const [testament, setTestament] = useState<'all' | 'AT' | 'NT'>('all');
   const [bookId, setBookId] = useState<string | 'all'>('all');
   const [query, setQuery] = useState('');
@@ -254,12 +267,29 @@ export function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const entryIdSet = useMemo(
+    () => new Set(entries.map((e) => e.id)),
+    [entries]
+  );
+
+  const activeTrack = useMemo(
+    () => STUDY_TRACKS.find((t) => t.id === activeTrackId) ?? null,
+    [activeTrackId]
+  );
+
   const parsedReferences = useMemo(
     () => parseBibleReferences(query, books),
     [query, books]
   );
   const isReferenceSearch = parsedReferences.length > 0;
   const filteredEntries = useMemo(() => {
+    if (activeTrack) {
+      const byId = new Map(entries.map((e) => [e.id, e]));
+      return activeTrack.entryIds
+        .map((id) => byId.get(id))
+        .filter((e): e is AnnotationEntry => Boolean(e));
+    }
+
     const filtered = filterEntries(entries, booksById, {
       category,
       testament,
@@ -279,12 +309,20 @@ export function App() {
               : entry.tags.includes(outrosSubtheme)
           )
         : referenceFiltered;
-    return sortEntries(subthemeFiltered, booksById, sortMode, randomSeed);
+    const tensionFiltered =
+      category === 'contradicoes' && tensionFilter !== 'all'
+        ? subthemeFiltered.filter(
+            (entry) => classifyTension(entry)?.id === tensionFilter
+          )
+        : subthemeFiltered;
+    return sortEntries(tensionFiltered, booksById, sortMode, randomSeed);
   }, [
+    activeTrack,
     entries,
     booksById,
     category,
     outrosSubtheme,
+    tensionFilter,
     testament,
     bookId,
     query,
@@ -347,6 +385,8 @@ export function App() {
   const hasActiveFilters =
     category !== 'all' ||
     outrosSubtheme !== 'all' ||
+    tensionFilter !== 'all' ||
+    activeTrackId !== null ||
     testament !== 'all' ||
     bookId !== 'all' ||
     query.trim() !== '';
@@ -354,6 +394,8 @@ export function App() {
   const resetFilters = () => {
     setCategory('all');
     setOutrosSubtheme('all');
+    setTensionFilter('all');
+    setActiveTrackId(null);
     setTestament('all');
     setBookId('all');
     setQuery('');
@@ -624,7 +666,9 @@ export function App() {
                       onClick={() => {
                         const nextCat = isActive ? 'all' : cat.id;
                         setCategory(nextCat);
+                        setActiveTrackId(null);
                         if (nextCat !== 'outros') setOutrosSubtheme('all');
+                        if (nextCat !== 'contradicoes') setTensionFilter('all');
                       }}
                       style={
                         isActive
@@ -674,8 +718,58 @@ export function App() {
               </div>
             </div>
 
+            {/* Contextual Tension Taxonomy Strip when "Contradições" is selected */}
+            {category === 'contradicoes' && !activeTrack && (
+              <div
+                aria-label="Tipo de tensão em Contradições"
+                className="flex flex-wrap items-center gap-1.5 pt-1"
+              >
+                <span className="text-[11px] font-medium text-[var(--text-muted)] mr-1">
+                  Natureza da tensão:
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setTensionFilter('all')}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors cursor-pointer ${
+                    tensionFilter === 'all'
+                      ? 'bg-amber-500/18 text-[var(--text-accent)] border-amber-500/50'
+                      : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
+                  }`}
+                >
+                  Todas
+                </button>
+                {TENSION_LIST.map((t) => {
+                  const isActiveT = tensionFilter === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      title={t.description}
+                      onClick={() => setTensionFilter(t.id)}
+                      style={
+                        isActiveT
+                          ? {
+                              color: t.color,
+                              backgroundColor: t.bgSubtle,
+                              borderColor: t.borderSubtle,
+                            }
+                          : undefined
+                      }
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors cursor-pointer ${
+                        isActiveT
+                          ? ''
+                          : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             {/* Contextual Subthemes Strip when "Outros Temas" is selected */}
-            {category === 'outros' && (
+            {category === 'outros' && !activeTrack && (
               <div
                 aria-label="Subtemas de Outros Temas"
                 className="flex flex-wrap items-center gap-1.5 pt-1"
@@ -827,6 +921,24 @@ export function App() {
                 </div>
               </div>
             </details>
+            {/* Guided Study Tracks (6 Curated Dossiers) */}
+            {!entriesLoading && (
+              <StudyTracksBar
+                activeTrackId={activeTrackId}
+                availableEntryIds={entryIdSet}
+                onSelectTrack={(trackId) => {
+                  setActiveTrackId(trackId);
+                  if (trackId) {
+                    setCategory('all');
+                    setOutrosSubtheme('all');
+                    setTensionFilter('all');
+                    setTestament('all');
+                    setBookId('all');
+                    setQuery('');
+                  }
+                }}
+              />
+            )}
           </section>
         )}
 
@@ -950,13 +1062,20 @@ export function App() {
           />
         )}
 
-        {/* Tab Panel: Estatísticas */}
+        {/* Tab Panel: Estatísticas & Cronologia */}
         {activeTab === 'estatisticas' && (
-          <StatsSection
-            books={books}
-            entries={entries}
-            onFilterByBook={handleFilterByBookFromStats}
-          />
+          <div className="space-y-6">
+            <StatsSection
+              books={books}
+              entries={entries}
+              onFilterByBook={handleFilterByBookFromStats}
+            />
+            <CompositionTimeline
+              books={books}
+              entries={entries}
+              onFilterByBook={handleFilterByBookFromStats}
+            />
+          </div>
         )}
       </main>
 
@@ -972,6 +1091,14 @@ export function App() {
             {entries.length.toLocaleString('pt-BR')} análises em Português do Brasil (10 traduções).
           </p>
           <div className="flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setGlossaryOpen(true)}
+              className="inline-flex items-center gap-1.5 text-[var(--text-accent)] hover:opacity-80 underline underline-offset-4 cursor-pointer"
+            >
+              <BookMarked className="w-3.5 h-3.5" aria-hidden="true" />
+              Glossário Exegético
+            </button>
             <button
               type="button"
               onClick={() => setMethodologyOpen(true)}
@@ -1036,6 +1163,7 @@ export function App() {
         }}
         onSelectEntry={(nextEntry) => setSelectedEntryId(nextEntry.id)}
         onSelectTag={(tag) => setQuery(tag)}
+        onOpenGlossary={() => setGlossaryOpen(true)}
         onOpenChapter={(targetBookId, targetChapter, v1, v2, verse) => {
           setReaderTarget({
             bookId: targetBookId,
@@ -1056,6 +1184,12 @@ export function App() {
         open={methodologyOpen}
         totalEntries={entries.length}
         onClose={() => setMethodologyOpen(false)}
+      />
+
+      {/* Exegetical Glossary Modal */}
+      <GlossaryModal
+        open={glossaryOpen}
+        onClose={() => setGlossaryOpen(false)}
       />
     </div>
   );
