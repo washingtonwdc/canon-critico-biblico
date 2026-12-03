@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   GitCompareArrows,
   Layers,
@@ -9,7 +9,11 @@ import {
 } from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
 import type { AnnotationEntry, Book } from '../types/bible';
-import { buildBookLayout, getPassageNormalizedX } from '../utils/bibleLayout';
+import {
+  buildBookLayout,
+  FOCUSED_BOOK_WIDTH,
+  getPassageNormalizedX,
+} from '../utils/bibleLayout';
 import { CategoryIcon } from './CategoryIcon';
 
 interface ArcDiagramProps {
@@ -21,11 +25,12 @@ interface ArcDiagramProps {
   onSelectBook: (bookId: string | 'all') => void;
 }
 
-const SVG_WIDTH = 1200;
-const SVG_HEIGHT = 475;
-const PADDING_X = 28;
-const PLOT_WIDTH = SVG_WIDTH - PADDING_X * 2;
-const BASELINE_Y = 325;
+const DEFAULT_SVG_WIDTH = 1200;
+const SVG_HEIGHT = 345;
+// Enquadramento padrão equivalente ao zoom 140% (régua ampla ~86% do frame, sem espaço ocioso no topo)
+const RULER_WIDTH_RATIO = 0.86;
+const RULER_MARGIN_RATIO = (1 - RULER_WIDTH_RATIO) / 2;
+const BASELINE_Y = 224;
 
 interface HoverState {
   entry: AnnotationEntry;
@@ -47,8 +52,8 @@ interface BookHoverState {
 function getDefaultViewY(zoom: number): number {
   if (zoom <= 1) return 0;
   const viewH = SVG_HEIGHT / zoom;
-  // Keep the baseline (325) and book names (~430) visible when zooming in
-  return Math.max(0, Math.min(SVG_HEIGHT - viewH, 445 - viewH));
+  // Keep the baseline (224) and book names (~325) visible when zooming in
+  return Math.max(0, Math.min(SVG_HEIGHT - viewH, 335 - viewH));
 }
 
 export function ArcDiagram({
@@ -60,7 +65,33 @@ export function ArcDiagram({
   onSelectBook,
 }: ArcDiagramProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [svgWidth, setSvgWidth] = useState(DEFAULT_SVG_WIDTH);
+  // Panorama canônico completo (100%) de Gênesis a Apocalipse na abertura
   const [zoom, setZoom] = useState(1);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateWidth = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const nextWidth = Math.max(
+          820,
+          Math.round(SVG_HEIGHT * (rect.width / rect.height))
+        );
+        setSvgWidth((prev) => (Math.abs(prev - nextWidth) > 2 ? nextWidth : prev));
+      }
+    };
+
+    updateWidth();
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const paddingX = svgWidth * RULER_MARGIN_RATIO;
+  const plotWidth = svgWidth * RULER_WIDTH_RATIO;
   const [viewOrigin, setViewOrigin] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const dragStartRef = useRef<{
@@ -76,7 +107,10 @@ export function ArcDiagram({
   const [onlyCrossTestament, setOnlyCrossTestament] = useState(false);
   const [hidePins, setHidePins] = useState(false);
 
-  const { positions, byId } = useMemo(() => buildBookLayout(books), [books]);
+  const { positions, byId } = useMemo(
+    () => buildBookLayout(books, selectedBookId),
+    [books, selectedBookId]
+  );
 
   const booksById = useMemo(
     () => Object.fromEntries(books.map((b) => [b.id, b])),
@@ -103,7 +137,7 @@ export function ArcDiagram({
   );
 
   const ntStartNorm = byId['mat']?.xStart ?? 0.78;
-  const ntBoundaryX = PADDING_X + ntStartNorm * PLOT_WIDTH;
+  const ntBoundaryX = paddingX + ntStartNorm * plotWidth;
 
   const { arcItems, totalArcsCount, totalPinsCount } = useMemo(() => {
     const items: Array<{
@@ -118,7 +152,7 @@ export function ArcDiagram({
 
     for (const entry of entries) {
       const xs = entry.passages.map(
-        (p) => PADDING_X + getPassageNormalizedX(p.bookId, p.chapter, byId) * PLOT_WIDTH
+        (p) => paddingX + getPassageNormalizedX(p.bookId, p.chapter, byId) * plotWidth
       );
 
       if (xs.length >= 2) {
@@ -135,7 +169,8 @@ export function ArcDiagram({
 
           const targetX = xs[i];
           const dx = Math.abs(targetX - anchorX);
-          const arcHeight = Math.min(282, Math.max(26, dx * 0.4));
+          const normDx = plotWidth > 0 ? dx / plotWidth : 0;
+          const arcHeight = Math.min(282, Math.max(26, normDx * 432));
           const midX = (anchorX + targetX) / 2;
           const ctrlY = BASELINE_Y - arcHeight;
           arcs.push({
@@ -164,27 +199,29 @@ export function ArcDiagram({
     }
 
     return { arcItems: items, totalArcsCount: arcsCount, totalPinsCount: pinsCount };
-  }, [entries, byId, booksById, onlyCrossTestament, hidePins]);
+  }, [entries, byId, booksById, onlyCrossTestament, hidePins, paddingX, plotWidth]);
 
   const clampOrigin = (x: number, y: number, targetZoom: number) => {
-    if (targetZoom <= 1) return { x: 0, y: 0 };
-    const viewW = SVG_WIDTH / targetZoom;
+    const viewW = svgWidth / targetZoom;
     const viewH = SVG_HEIGHT / targetZoom;
+    if (targetZoom <= 1) {
+      return { x: 0, y: 0 };
+    }
     return {
-      x: Math.max(0, Math.min(SVG_WIDTH - viewW, x)),
+      x: Math.max(0, Math.min(svgWidth - viewW, x)),
       y: Math.max(0, Math.min(SVG_HEIGHT - viewH, y)),
     };
   };
 
   const applyZoom = (factor: number, focusNormX = 0.5) => {
     setZoom((prevZoom) => {
-      const nextZoom = Math.max(1, Math.min(7, Number((prevZoom * factor).toFixed(2))));
+      const nextZoom = Math.max(1, Math.min(8, Number((prevZoom * factor).toFixed(2))));
       if (nextZoom <= 1) {
         setViewOrigin({ x: 0, y: 0 });
         return 1;
       }
-      const prevW = SVG_WIDTH / prevZoom;
-      const nextW = SVG_WIDTH / nextZoom;
+      const prevW = svgWidth / prevZoom;
+      const nextW = svgWidth / nextZoom;
       setViewOrigin((prev) => {
         const focalSvgX = prev.x + focusNormX * prevW;
         const nextX = focalSvgX - focusNormX * nextW;
@@ -231,7 +268,7 @@ export function ArcDiagram({
     if (Math.abs(dxPx) > 3 || Math.abs(dyPx) > 3) {
       dragStartRef.current.moved = true;
     }
-    const viewW = SVG_WIDTH / zoom;
+    const viewW = svgWidth / zoom;
     const viewH = SVG_HEIGHT / zoom;
     const dxSvg = (dxPx / rect.width) * viewW;
     const dySvg = (dyPx / rect.height) * viewH;
@@ -249,7 +286,7 @@ export function ArcDiagram({
     dragStartRef.current = null;
   };
 
-  const viewWidth = SVG_WIDTH / zoom;
+  const viewWidth = svgWidth / zoom;
   const viewHeight = SVG_HEIGHT / zoom;
 
   const getRelativeCoords = (clientX: number, clientY: number) => {
@@ -280,7 +317,7 @@ export function ArcDiagram({
   return (
     <section
       aria-label="Gráfico de Arcos Interativo das Escrituras"
-      className="relative rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden"
+      className="relative rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden w-full"
     >
       {/* Top Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60">
@@ -341,9 +378,11 @@ export function ArcDiagram({
             <button
               type="button"
               onClick={() => onSelectBook('all')}
+              aria-label={`Remover ampliação de ${booksById[selectedBookId]?.name}`}
+              title={`O livro selecionado ocupa ${Math.round(FOCUSED_BOOK_WIDTH * 100)}% da régua. Clique para restaurar a escala canônica.`}
               className="mr-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-500/15 text-[var(--text-accent)] border border-amber-500/35 hover:bg-amber-500/25 transition-colors cursor-pointer"
             >
-              Livro: {booksById[selectedBookId]?.name} ×
+              Faixa ampliada: {booksById[selectedBookId]?.name} ({Math.round(FOCUSED_BOOK_WIDTH * 100)}%) ×
             </button>
           )}
           <span className="text-xs text-[var(--text-muted)] tabular-nums mr-1">
@@ -398,16 +437,16 @@ export function ArcDiagram({
           aria-label="Gráfico de arcos conectando passagens bíblicas por livro e capítulo"
           viewBox={`${viewOrigin.x} ${viewOrigin.y} ${viewWidth} ${viewHeight}`}
           shapeRendering={totalArcsCount > 300 ? 'optimizeSpeed' : 'auto'}
-          className="w-full h-[220px] sm:h-[310px] md:h-[350px] lg:h-[385px] max-h-[46dvh] block"
+          className="w-full h-[180px] sm:h-[290px] md:h-[340px] lg:h-[400px] max-h-[60dvh] block"
           preserveAspectRatio="xMidYMid meet"
         >
           {/* Subtle horizontal height guides */}
-          {[110, 215].map((gy) => (
+          {[78, 152].map((gy) => (
             <line
               key={gy}
-              x1={PADDING_X}
+              x1={paddingX}
               y1={gy}
-              x2={SVG_WIDTH - PADDING_X}
+              x2={svgWidth - paddingX}
               y2={gy}
               stroke="var(--border-subtle)"
               strokeWidth={0.75 / fontScale}
@@ -416,21 +455,21 @@ export function ArcDiagram({
 
           {/* Testament labels */}
           <text
-            x={PADDING_X + (ntBoundaryX - PADDING_X) / 2}
-            y={Math.max(26, viewOrigin.y + 20 / fontScale)}
+            x={paddingX + (ntBoundaryX - paddingX) / 2}
+            y={Math.max(20, viewOrigin.y + 18 / fontScale)}
             textAnchor="middle"
             fill="var(--text-muted)"
-            fontSize={12 / fontScale}
+            fontSize={11.5 / fontScale}
             fontWeight="500"
           >
             Antigo Testamento (39 livros)
           </text>
           <text
-            x={ntBoundaryX + (SVG_WIDTH - PADDING_X - ntBoundaryX) / 2}
-            y={Math.max(26, viewOrigin.y + 20 / fontScale)}
+            x={ntBoundaryX + (svgWidth - paddingX - ntBoundaryX) / 2}
+            y={Math.max(20, viewOrigin.y + 18 / fontScale)}
             textAnchor="middle"
             fill="var(--text-muted)"
-            fontSize={12 / fontScale}
+            fontSize={11.5 / fontScale}
             fontWeight="500"
           >
             Novo Testamento (27 livros)
@@ -439,7 +478,7 @@ export function ArcDiagram({
           {/* Testament divider */}
           <line
             x1={ntBoundaryX}
-            y1={36}
+            y1={30}
             x2={ntBoundaryX}
             y2={BASELINE_Y + 34}
             stroke="var(--border-strong)"
@@ -538,8 +577,8 @@ export function ArcDiagram({
           {/* 66 Books baseline + density bars */}
           <g>
             {positions.map((pos, idx) => {
-              const x = PADDING_X + pos.xStart * PLOT_WIDTH;
-              const w = pos.width * PLOT_WIDTH;
+              const x = paddingX + pos.xStart * plotWidth;
+              const w = pos.width * plotWidth;
               const isSelectedBook = selectedBookId === pos.book.id;
               const isHoveredBook = bookHover?.book.id === pos.book.id;
               const isAT = pos.book.testament === 'AT';
@@ -551,14 +590,28 @@ export function ArcDiagram({
 
               const screenWidthPx = w * zoom;
               const showLabel =
-                screenWidthPx >= 20 || isSelectedBook || isHoveredBook;
+                screenWidthPx >= 15 || isSelectedBook || isHoveredBook;
               const labelText = pos.book.name;
 
               return (
                 <g
                   key={pos.book.id}
                   data-interactive="true"
-                  className="cursor-pointer"
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isSelectedBook}
+                  aria-label={
+                    isSelectedBook
+                      ? `Restaurar escala canônica de ${pos.book.name}`
+                      : `Ampliar a faixa de ${pos.book.name}`
+                  }
+                  className="cursor-pointer focus:outline-none"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelectBook(isSelectedBook ? 'all' : pos.book.id);
+                    }
+                  }}
                   onMouseEnter={(e) => {
                     setHover(null);
                     setBookHover({

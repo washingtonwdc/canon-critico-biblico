@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { ArrowLeftRight, BookOpen, ChevronDown, ChevronRight } from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
-import type { AnnotationEntry, Book } from '../types/bible';
+import type { AnnotationEntry } from '../types/bible';
 import { getAnalyticalSummary } from '../utils/contextAnalyzer';
 import { CategoryIcon } from './CategoryIcon';
 
 interface CatalogViewProps {
   entries: AnnotationEntry[];
-  booksById: Record<string, Book>;
   selectedEntryId: string | null;
   onSelectEntry: (entry: AnnotationEntry) => void;
   onResetFilters: () => void;
@@ -17,7 +16,6 @@ const PAGE_SIZE = 48;
 
 export function CatalogView({
   entries,
-  booksById,
   selectedEntryId,
   onSelectEntry,
   onResetFilters,
@@ -42,7 +40,7 @@ export function CatalogView({
         <button
           type="button"
           onClick={onResetFilters}
-          className="mt-4 px-4 py-2 rounded-lg text-sm font-medium bg-amber-500/15 text-amber-200 border border-amber-500/35 hover:bg-amber-500/25 transition-colors cursor-pointer"
+          className="mt-4 px-4 py-2 rounded-lg text-sm font-medium bg-amber-500/15 text-[var(--text-accent)] border border-amber-500/35 hover:bg-amber-500/25 transition-colors cursor-pointer"
         >
           Redefinir filtros
         </button>
@@ -60,6 +58,7 @@ export function CatalogView({
       <div className="grid grid-cols-1 lg:grid-cols-2 border-t border-[var(--border-subtle)]">
         {visibleEntries.map((entry, idx) => {
           const cat = CATEGORIES[entry.category];
+          const summary = getAnalyticalSummary(entry);
           const isSelected = selectedEntryId === entry.id;
           const isRightCol = idx % 2 === 1;
 
@@ -96,9 +95,29 @@ export function CatalogView({
                   {entry.title}
                 </h3>
 
-                <p className="mt-2 text-[13px] text-[var(--text-secondary)] leading-relaxed line-clamp-2 max-w-[68ch]">
-                  {getAnalyticalSummary(entry, booksById)}
-                </p>
+                {summary && (
+                  <p className="mt-2 text-[13px] text-[var(--text-secondary)] leading-relaxed line-clamp-2 max-w-[68ch]">
+                    {summary}
+                  </p>
+                )}
+
+                {entry.tags.length > 0 && (
+                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                    {entry.tags.slice(0, 4).map((tag) => (
+                      <span
+                        key={tag}
+                        className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)]"
+                      >
+                        #{tag}
+                      </span>
+                    ))}
+                    {entry.tags.length > 4 && (
+                      <span className="text-[11px] text-[var(--text-muted)] tabular-nums">
+                        +{entry.tags.length - 4}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div className="mt-4 pl-4 flex items-center justify-between gap-3">

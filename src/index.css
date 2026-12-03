@@ -13,7 +13,7 @@
 
   --text-primary: #f0ece1;
   --text-secondary: #b2b8c4;
-  --text-muted: #768094;
+  --text-muted: #8f99ad;
   --text-accent: #f2be5c;
   --text-accent-sky: #7dd3fc;
 
@@ -52,7 +52,7 @@
 
   --text-primary: #181c24;
   --text-secondary: #434b59;
-  --text-muted: #646d7d;
+  --text-muted: #5b6472;
   --text-accent: #9a5b08;
   --text-accent-sky: #0369a1;
 
@@ -118,6 +118,33 @@
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
   animation: verse-oval-fade 30s ease-out forwards;
+}
+
+.verse-target-highlight {
+  border-radius: 0.35rem;
+  padding: 0.06rem 0.28rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background-color: rgba(245, 158, 11, 0.28);
+  box-shadow: 0 0 0 1.5px rgba(245, 158, 11, 0.55);
+}
+
+:root[data-mode="light"] .verse-target-highlight {
+  background-color: rgba(245, 158, 11, 0.24);
+  box-shadow: 0 0 0 1.5px rgba(180, 83, 9, 0.45);
+}
+
+.verse-annotated-highlight {
+  border-radius: 0.3rem;
+  padding: 0.04rem 0.22rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  cursor: pointer;
+  transition: filter 140ms ease;
+}
+
+.verse-annotated-highlight:hover {
+  filter: brightness(1.08);
 }
 
 @supports not (scrollbar-color: auto) {
@@ -195,7 +222,115 @@ dialog::backdrop {
   border-block-end: 2px solid var(--accent-contradicoes);
 }
 
+.atlas-reveal {
+  opacity: 1;
+  translate: 0;
+  transition: opacity 260ms ease-out, translate 260ms ease-out;
+}
+
+@starting-style {
+  .atlas-reveal {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+progress.canon-progress {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  height: 5px;
+  border: 0;
+  border-radius: 9999px;
+  overflow: hidden;
+  background-color: var(--border-subtle);
+}
+
+progress.canon-progress::-webkit-progress-bar {
+  background-color: var(--border-subtle);
+  border-radius: 9999px;
+}
+
+progress.canon-progress::-webkit-progress-value {
+  background-color: var(--accent-contradicoes);
+  border-radius: 9999px;
+  transition: width 120ms ease-out;
+}
+
+progress.canon-progress::-moz-progress-bar {
+  background-color: var(--accent-contradicoes);
+  border-radius: 9999px;
+}
+
+@keyframes canon-indeterminate {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+progress.canon-progress:indeterminate {
+  background: linear-gradient(
+    90deg,
+    var(--border-subtle) 0%,
+    var(--accent-contradicoes) 50%,
+    var(--border-subtle) 100%
+  );
+  background-size: 200% 100%;
+  animation: canon-indeterminate 1.6s linear infinite;
+}
+
+progress.canon-progress:indeterminate::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress.canon-progress:indeterminate::-moz-progress-bar {
+  background: transparent;
+}
+
+@media (forced-colors: active) {
+  progress.canon-progress {
+    forced-color-adjust: none;
+    background-color: Canvas;
+    border: 1px solid CanvasText;
+  }
+  progress.canon-progress::-webkit-progress-value,
+  progress.canon-progress::-moz-progress-bar {
+    background-color: CanvasText;
+  }
+}
+
+@keyframes canon-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.canon-skeleton {
+  animation: canon-skeleton-pulse 1.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .atlas-reveal {
+    translate: none;
+    transition-duration: 0.1s;
+  }
+
+  progress.canon-progress:indeterminate {
+    animation-duration: 6s;
+  }
+
+  .canon-skeleton {
+    animation: none;
+    opacity: 0.65;
+  }
+
   *,
   *::before,
   *::after {
@@ -203,5 +338,81 @@ dialog::backdrop {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @starting-style {
+    .atlas-reveal {
+      translate: none;
+    }
+  }
+}
+
+/* Dedicated Editorial Print Styles (Vector PDF via window.print) */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  :root,
+  :root[data-mode="light"],
+  :root:not([data-mode="light"]) {
+    color-scheme: light;
+    --bg-canvas: #faf8f4;
+    --bg-surface: #ffffff;
+    --bg-elevated: #f7f4ec;
+    --border-subtle: rgba(24, 28, 36, 0.14);
+    --border-strong: rgba(24, 28, 36, 0.28);
+    --text-primary: #181c24;
+    --text-secondary: #374151;
+    --text-muted: #5b6472;
+    --text-accent: #9a5b08;
+    --text-accent-sky: #0369a1;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #181c24 !important;
+    height: auto !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  dialog.annotation-modal,
+  dialog.annotation-modal:modal {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #181c24 !important;
+  }
+
+  dialog.annotation-modal::backdrop {
+    display: none !important;
+  }
+
+  .annotation-modal-body {
+    display: block !important;
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  .break-inside-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }

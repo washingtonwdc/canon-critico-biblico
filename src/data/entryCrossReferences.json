@@ -1,0 +1,2350 @@
+{
+  "attribution": {
+    "source": "OpenBible.info cross-references, largely based on the Treasury of Scripture Knowledge",
+    "url": "https://www.openbible.info/labs/cross-references/",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "snapshot": "2026-09-21",
+    "note": "The vote count ranks reader helpfulness; it is not evidence that a connection is correct."
+  },
+  "entries": {
+    "contra-censo-davi": [
+      {
+        "osis": "1Chr.27.23-1Chr.27.24",
+        "label": "1 Crônicas 27:23-24",
+        "votes": 13,
+        "connectedFrom": [
+          "2Sam.24.1"
+        ]
+      },
+      {
+        "osis": "2Sam.24.1-2Sam.24.25",
+        "label": "2 Samuel 24:1-25",
+        "votes": 13,
+        "connectedFrom": [
+          "1Chr.21.1"
+        ]
+      },
+      {
+        "osis": "Jas.1.13-Jas.1.14",
+        "label": "Tiago 1:13-14",
+        "votes": 7,
+        "connectedFrom": [
+          "2Sam.24.1"
+        ]
+      },
+      {
+        "osis": "Zech.3.1",
+        "label": "Zacarias 3:1",
+        "votes": 7,
+        "connectedFrom": [
+          "1Chr.21.1"
+        ]
+      },
+      {
+        "osis": "1Kgs.22.20-1Kgs.22.22",
+        "label": "1 Reis 22:20-22",
+        "votes": 6,
+        "connectedFrom": [
+          "1Chr.21.1"
+        ]
+      },
+      {
+        "osis": "Job.2.1",
+        "label": "Jó 2:1",
+        "votes": 6,
+        "connectedFrom": [
+          "1Chr.21.1"
+        ]
+      },
+      {
+        "osis": "Job.2.4-Job.2.6",
+        "label": "Jó 2:4-6",
+        "votes": 6,
+        "connectedFrom": [
+          "1Chr.21.1"
+        ]
+      },
+      {
+        "osis": "Rev.12.10",
+        "label": "Apocalipse 12:10",
+        "votes": 6,
+        "connectedFrom": [
+          "1Chr.21.1"
+        ]
+      }
+    ],
+    "contra-criacao-ordem": [
+      {
+        "osis": "Matt.19.4",
+        "label": "Mateus 19:4",
+        "votes": 95,
+        "connectedFrom": [
+          "Gen.1.27"
+        ]
+      },
+      {
+        "osis": "Col.3.10",
+        "label": "Colossenses 3:10",
+        "votes": 85,
+        "connectedFrom": [
+          "Gen.1.26"
+        ]
+      },
+      {
+        "osis": "Eph.4.24",
+        "label": "Efésios 4:24",
+        "votes": 77,
+        "connectedFrom": [
+          "Gen.1.26",
+          "Gen.1.27"
+        ]
+      },
+      {
+        "osis": "Eccl.4.9-Eccl.4.12",
+        "label": "Eclesiastes 4:9-12",
+        "votes": 61,
+        "connectedFrom": [
+          "Gen.2.18"
+        ]
+      },
+      {
+        "osis": "Eph.2.10",
+        "label": "Efésios 2:10",
+        "votes": 51,
+        "connectedFrom": [
+          "Gen.1.27"
+        ]
+      },
+      {
+        "osis": "Gen.5.1-Gen.5.2",
+        "label": "Gênesis 5:1-2",
+        "votes": 51,
+        "connectedFrom": [
+          "Gen.1.27"
+        ]
+      },
+      {
+        "osis": "Ps.8.4-Ps.8.8",
+        "label": "Salmos 8:4-8",
+        "votes": 51,
+        "connectedFrom": [
+          "Gen.1.26",
+          "Gen.2.19"
+        ]
+      },
+      {
+        "osis": "Mark.10.6",
+        "label": "Marcos 10:6",
+        "votes": 49,
+        "connectedFrom": [
+          "Gen.1.27"
+        ]
+      }
+    ],
+    "contra-arca-animais": [
+      {
+        "osis": "Gen.8.20",
+        "label": "Gênesis 8:20",
+        "votes": 6,
+        "connectedFrom": [
+          "Gen.7.2"
+        ]
+      },
+      {
+        "osis": "Lev.10.10",
+        "label": "Levítico 10:10",
+        "votes": 6,
+        "connectedFrom": [
+          "Gen.7.2"
+        ]
+      },
+      {
+        "osis": "Lev.11.1-Lev.11.47",
+        "label": "Levítico 11:1-47",
+        "votes": 5,
+        "connectedFrom": [
+          "Gen.7.2"
+        ]
+      },
+      {
+        "osis": "Acts.10.11-Acts.10.15",
+        "label": "Atos 10:11-15",
+        "votes": 4,
+        "connectedFrom": [
+          "Gen.7.2"
+        ]
+      },
+      {
+        "osis": "Gen.7.8",
+        "label": "Gênesis 7:8",
+        "votes": 4,
+        "connectedFrom": [
+          "Gen.7.2"
+        ]
+      }
+    ],
+    "contra-diluvio-duracao": [
+      {
+        "osis": "Gen.7.4",
+        "label": "Gênesis 7:4",
+        "votes": 5,
+        "connectedFrom": [
+          "Gen.7.17"
+        ]
+      }
+    ],
+    "contra-judas-morte": [
+      {
+        "osis": "Matt.27.3-Matt.27.10",
+        "label": "Mateus 27:3-10",
+        "votes": 10,
+        "connectedFrom": [
+          "Acts.1.18"
+        ]
+      },
+      {
+        "osis": "Acts.1.18-Acts.1.19",
+        "label": "Atos 1:18-19",
+        "votes": 5,
+        "connectedFrom": [
+          "Matt.27.5"
+        ]
+      },
+      {
+        "osis": "Ps.55.23",
+        "label": "Salmos 55:23",
+        "votes": 5,
+        "connectedFrom": [
+          "Acts.1.18"
+        ]
+      },
+      {
+        "osis": "Matt.26.14-Matt.26.15",
+        "label": "Mateus 26:14-15",
+        "votes": 4,
+        "connectedFrom": [
+          "Acts.1.18"
+        ]
+      },
+      {
+        "osis": "Ps.55.15",
+        "label": "Salmos 55:15",
+        "votes": 4,
+        "connectedFrom": [
+          "Acts.1.18"
+        ]
+      }
+    ],
+    "contra-capitao-davi": [
+      {
+        "osis": "1Chr.11.11-1Chr.11.47",
+        "label": "1 Crônicas 11:11-47",
+        "votes": 4,
+        "connectedFrom": [
+          "2Sam.23.8"
+        ]
+      },
+      {
+        "osis": "1Chr.27.2",
+        "label": "1 Crônicas 27:2",
+        "votes": 4,
+        "connectedFrom": [
+          "2Sam.23.8"
+        ]
+      }
+    ],
+    "contra-ver-deus": [
+      {
+        "osis": "Col.1.15",
+        "label": "Colossenses 1:15",
+        "votes": 68,
+        "connectedFrom": [
+          "John.1.18"
+        ]
+      },
+      {
+        "osis": "John.6.46",
+        "label": "João 6:46",
+        "votes": 59,
+        "connectedFrom": [
+          "John.1.18"
+        ]
+      },
+      {
+        "osis": "Matt.11.27",
+        "label": "Mateus 11:27",
+        "votes": 52,
+        "connectedFrom": [
+          "John.1.18"
+        ]
+      },
+      {
+        "osis": "Luke.10.22",
+        "label": "Lucas 10:22",
+        "votes": 44,
+        "connectedFrom": [
+          "John.1.18"
+        ]
+      },
+      {
+        "osis": "1John.4.12",
+        "label": "1 João 4:12",
+        "votes": 40,
+        "connectedFrom": [
+          "John.1.18"
+        ]
+      },
+      {
+        "osis": "1Tim.6.16",
+        "label": "1 Timóteo 6:16",
+        "votes": 34,
+        "connectedFrom": [
+          "John.1.18"
+        ]
+      },
+      {
+        "osis": "1John.4.9",
+        "label": "1 João 4:9",
+        "votes": 26,
+        "connectedFrom": [
+          "John.1.18"
+        ]
+      },
+      {
+        "osis": "1John.4.20",
+        "label": "1 João 4:20",
+        "votes": 22,
+        "connectedFrom": [
+          "John.1.18"
+        ]
+      }
+    ],
+    "contra-fe-obras": [
+      {
+        "osis": "Jas.2.15-Jas.2.18",
+        "label": "Tiago 2:15-18",
+        "votes": 11,
+        "connectedFrom": [
+          "Jas.2.24"
+        ]
+      },
+      {
+        "osis": "Jas.2.21-Jas.2.22",
+        "label": "Tiago 2:21-22",
+        "votes": 11,
+        "connectedFrom": [
+          "Jas.2.24"
+        ]
+      },
+      {
+        "osis": "Titus.3.7",
+        "label": "Tito 3:7",
+        "votes": 11,
+        "connectedFrom": [
+          "Rom.3.28"
+        ]
+      },
+      {
+        "osis": "Gal.2.16",
+        "label": "Gálatas 2:16",
+        "votes": 10,
+        "connectedFrom": [
+          "Rom.3.28"
+        ]
+      },
+      {
+        "osis": "Gal.3.24",
+        "label": "Gálatas 3:24",
+        "votes": 10,
+        "connectedFrom": [
+          "Rom.3.28"
+        ]
+      },
+      {
+        "osis": "Gal.3.8",
+        "label": "Gálatas 3:8",
+        "votes": 10,
+        "connectedFrom": [
+          "Rom.3.28"
+        ]
+      },
+      {
+        "osis": "Rom.3.26",
+        "label": "Romanos 3:26",
+        "votes": 7,
+        "connectedFrom": [
+          "Rom.3.28"
+        ]
+      },
+      {
+        "osis": "Phil.3.9",
+        "label": "Filipenses 3:9",
+        "votes": 6,
+        "connectedFrom": [
+          "Rom.3.28"
+        ]
+      }
+    ],
+    "contra-pai-de-jose": [
+      {
+        "osis": "Luke.4.22",
+        "label": "Lucas 4:22",
+        "votes": 8,
+        "connectedFrom": [
+          "Luke.3.23"
+        ]
+      },
+      {
+        "osis": "Matt.13.55",
+        "label": "Mateus 13:55",
+        "votes": 8,
+        "connectedFrom": [
+          "Luke.3.23"
+        ]
+      },
+      {
+        "osis": "John.6.42",
+        "label": "João 6:42",
+        "votes": 7,
+        "connectedFrom": [
+          "Luke.3.23"
+        ]
+      },
+      {
+        "osis": "Num.4.3",
+        "label": "Números 4:3",
+        "votes": 7,
+        "connectedFrom": [
+          "Luke.3.23"
+        ]
+      },
+      {
+        "osis": "Matt.27.17",
+        "label": "Mateus 27:17",
+        "votes": 6,
+        "connectedFrom": [
+          "Matt.1.16"
+        ]
+      },
+      {
+        "osis": "Acts.1.1",
+        "label": "Atos 1:1",
+        "votes": 5,
+        "connectedFrom": [
+          "Luke.3.23"
+        ]
+      },
+      {
+        "osis": "John.4.25",
+        "label": "João 4:25",
+        "votes": 5,
+        "connectedFrom": [
+          "Matt.1.16"
+        ]
+      },
+      {
+        "osis": "Gen.41.46",
+        "label": "Gênesis 41:46",
+        "votes": 4,
+        "connectedFrom": [
+          "Luke.3.23"
+        ]
+      }
+    ],
+    "contra-egito-ou-nazare": [
+      {
+        "osis": "Hos.11.1",
+        "label": "Oséias 11:1",
+        "votes": 85,
+        "connectedFrom": [
+          "Matt.2.15"
+        ]
+      },
+      {
+        "osis": "Exod.4.22",
+        "label": "Êxodo 4:22",
+        "votes": 17,
+        "connectedFrom": [
+          "Matt.2.15"
+        ]
+      },
+      {
+        "osis": "Num.24.8",
+        "label": "Números 24:8",
+        "votes": 11,
+        "connectedFrom": [
+          "Matt.2.15"
+        ]
+      },
+      {
+        "osis": "Acts.26.21",
+        "label": "Atos 26:21",
+        "votes": 7,
+        "connectedFrom": [
+          "Matt.2.14"
+        ]
+      },
+      {
+        "osis": "Luke.24.44",
+        "label": "Lucas 24:44",
+        "votes": 6,
+        "connectedFrom": [
+          "Matt.2.15"
+        ]
+      },
+      {
+        "osis": "Matt.2.20-Matt.2.21",
+        "label": "Mateus 2:20-21",
+        "votes": 6,
+        "connectedFrom": [
+          "Matt.2.14"
+        ]
+      },
+      {
+        "osis": "Luke.2.4",
+        "label": "Lucas 2:4",
+        "votes": 5,
+        "connectedFrom": [
+          "Luke.2.39"
+        ]
+      },
+      {
+        "osis": "Matt.1.24",
+        "label": "Mateus 1:24",
+        "votes": 5,
+        "connectedFrom": [
+          "Matt.2.14"
+        ]
+      }
+    ],
+    "contra-hora-crucificacao": [
+      {
+        "osis": "Luke.23.18",
+        "label": "Lucas 23:18",
+        "votes": 5,
+        "connectedFrom": [
+          "John.19.15"
+        ]
+      },
+      {
+        "osis": "Matt.27.62",
+        "label": "Mateus 27:62",
+        "votes": 5,
+        "connectedFrom": [
+          "John.19.14"
+        ]
+      },
+      {
+        "osis": "Acts.21.36",
+        "label": "Atos 21:36",
+        "votes": 4,
+        "connectedFrom": [
+          "John.19.15"
+        ]
+      },
+      {
+        "osis": "John.19.5",
+        "label": "João 19:5",
+        "votes": 4,
+        "connectedFrom": [
+          "John.19.14"
+        ]
+      },
+      {
+        "osis": "Luke.23.44",
+        "label": "Lucas 23:44",
+        "votes": 4,
+        "connectedFrom": [
+          "Mark.15.25"
+        ]
+      },
+      {
+        "osis": "Mark.15.33",
+        "label": "Marcos 15:33",
+        "votes": 4,
+        "connectedFrom": [
+          "Mark.15.25"
+        ]
+      },
+      {
+        "osis": "Matt.27.45",
+        "label": "Mateus 27:45",
+        "votes": 4,
+        "connectedFrom": [
+          "Mark.15.25"
+        ]
+      }
+    ],
+    "contra-quem-carregou-cruz": [
+      {
+        "osis": "Luke.23.33",
+        "label": "Lucas 23:33",
+        "votes": 13,
+        "connectedFrom": [
+          "John.19.17"
+        ]
+      },
+      {
+        "osis": "Mark.15.21",
+        "label": "Marcos 15:21",
+        "votes": 10,
+        "connectedFrom": [
+          "Matt.27.32"
+        ]
+      },
+      {
+        "osis": "Luke.23.26",
+        "label": "Lucas 23:26",
+        "votes": 8,
+        "connectedFrom": [
+          "John.19.17",
+          "Matt.27.32"
+        ]
+      },
+      {
+        "osis": "Matt.16.24",
+        "label": "Mateus 16:24",
+        "votes": 8,
+        "connectedFrom": [
+          "Matt.27.32"
+        ]
+      },
+      {
+        "osis": "Acts.2.10",
+        "label": "Atos 2:10",
+        "votes": 7,
+        "connectedFrom": [
+          "Matt.27.32"
+        ]
+      },
+      {
+        "osis": "Acts.6.9",
+        "label": "Atos 6:9",
+        "votes": 7,
+        "connectedFrom": [
+          "Matt.27.32"
+        ]
+      },
+      {
+        "osis": "Acts.11.20",
+        "label": "Atos 11:20",
+        "votes": 6,
+        "connectedFrom": [
+          "Matt.27.32"
+        ]
+      },
+      {
+        "osis": "Acts.13.1",
+        "label": "Atos 13:1",
+        "votes": 6,
+        "connectedFrom": [
+          "Matt.27.32"
+        ]
+      }
+    ],
+    "contra-veu-templo": [
+      {
+        "osis": "Ps.31.5",
+        "label": "Salmos 31:5",
+        "votes": 109,
+        "connectedFrom": [
+          "Luke.23.46"
+        ]
+      },
+      {
+        "osis": "Acts.7.59",
+        "label": "Atos 7:59",
+        "votes": 76,
+        "connectedFrom": [
+          "Luke.23.46"
+        ]
+      },
+      {
+        "osis": "John.19.30",
+        "label": "João 19:30",
+        "votes": 42,
+        "connectedFrom": [
+          "Luke.23.46",
+          "Matt.27.50"
+        ]
+      },
+      {
+        "osis": "1Pet.2.23",
+        "label": "1 Pedro 2:23",
+        "votes": 38,
+        "connectedFrom": [
+          "Luke.23.46"
+        ]
+      },
+      {
+        "osis": "Mark.15.34-Mark.15.41",
+        "label": "Marcos 15:34-41",
+        "votes": 33,
+        "connectedFrom": [
+          "Luke.23.46"
+        ]
+      },
+      {
+        "osis": "Matt.27.46-Matt.27.56",
+        "label": "Mateus 27:46-56",
+        "votes": 25,
+        "connectedFrom": [
+          "Luke.23.46"
+        ]
+      },
+      {
+        "osis": "Heb.10.19-Heb.10.22",
+        "label": "Hebreus 10:19-22",
+        "votes": 21,
+        "connectedFrom": [
+          "Luke.23.45",
+          "Matt.27.51"
+        ]
+      },
+      {
+        "osis": "Mark.15.38",
+        "label": "Marcos 15:38",
+        "votes": 16,
+        "connectedFrom": [
+          "Luke.23.45",
+          "Matt.27.51"
+        ]
+      }
+    ],
+    "contra-horario-sepulcro": [
+      {
+        "osis": "Mark.16.9",
+        "label": "Marcos 16:9",
+        "votes": 8,
+        "connectedFrom": [
+          "John.20.1"
+        ]
+      },
+      {
+        "osis": "Matt.27.60",
+        "label": "Mateus 27:60",
+        "votes": 6,
+        "connectedFrom": [
+          "John.20.1"
+        ]
+      },
+      {
+        "osis": "John.19.25",
+        "label": "João 19:25",
+        "votes": 5,
+        "connectedFrom": [
+          "John.20.1"
+        ]
+      },
+      {
+        "osis": "Luke.24.1-Luke.24.10",
+        "label": "Lucas 24:1-10",
+        "votes": 5,
+        "connectedFrom": [
+          "John.20.1"
+        ]
+      },
+      {
+        "osis": "Mark.15.46",
+        "label": "Marcos 15:46",
+        "votes": 5,
+        "connectedFrom": [
+          "John.20.1"
+        ]
+      },
+      {
+        "osis": "Rev.1.10",
+        "label": "Apocalipse 1:10",
+        "votes": 5,
+        "connectedFrom": [
+          "John.20.1"
+        ]
+      },
+      {
+        "osis": "John.20.18-John.20.19",
+        "label": "João 20:18-19",
+        "votes": 4,
+        "connectedFrom": [
+          "John.20.1"
+        ]
+      },
+      {
+        "osis": "John.20.26",
+        "label": "João 20:26",
+        "votes": 4,
+        "connectedFrom": [
+          "John.20.1"
+        ]
+      }
+    ],
+    "contra-anjos-tumulo": [
+      {
+        "osis": "John.20.11-John.20.12",
+        "label": "João 20:11-12",
+        "votes": 10,
+        "connectedFrom": [
+          "Mark.16.5"
+        ]
+      },
+      {
+        "osis": "John.20.8",
+        "label": "João 20:8",
+        "votes": 6,
+        "connectedFrom": [
+          "Mark.16.5"
+        ]
+      },
+      {
+        "osis": "Luke.24.3-Luke.24.5",
+        "label": "Lucas 24:3-5",
+        "votes": 6,
+        "connectedFrom": [
+          "Mark.16.5"
+        ]
+      },
+      {
+        "osis": "Luke.24.3-Luke.24.7",
+        "label": "Lucas 24:3-7",
+        "votes": 6,
+        "connectedFrom": [
+          "John.20.12"
+        ]
+      },
+      {
+        "osis": "Matt.28.3",
+        "label": "Mateus 28:3",
+        "votes": 6,
+        "connectedFrom": [
+          "Mark.16.5"
+        ]
+      },
+      {
+        "osis": "Luke.1.29-Luke.1.30",
+        "label": "Lucas 1:29-30",
+        "votes": 4,
+        "connectedFrom": [
+          "Mark.16.5"
+        ]
+      },
+      {
+        "osis": "Rev.3.4",
+        "label": "Apocalipse 3:4",
+        "votes": 4,
+        "connectedFrom": [
+          "John.20.12"
+        ]
+      }
+    ],
+    "contra-ascensao-quando": [
+      {
+        "osis": "Matt.28.19",
+        "label": "Mateus 28:19",
+        "votes": 140,
+        "connectedFrom": [
+          "Acts.1.8"
+        ]
+      },
+      {
+        "osis": "Mark.16.15",
+        "label": "Marcos 16:15",
+        "votes": 127,
+        "connectedFrom": [
+          "Acts.1.8"
+        ]
+      },
+      {
+        "osis": "Rom.15.19",
+        "label": "Romanos 15:19",
+        "votes": 111,
+        "connectedFrom": [
+          "Acts.1.8"
+        ]
+      },
+      {
+        "osis": "Acts.4.33",
+        "label": "Atos 4:33",
+        "votes": 98,
+        "connectedFrom": [
+          "Acts.1.8"
+        ]
+      },
+      {
+        "osis": "Acts.5.32",
+        "label": "Atos 5:32",
+        "votes": 91,
+        "connectedFrom": [
+          "Acts.1.8"
+        ]
+      },
+      {
+        "osis": "Acts.6.8",
+        "label": "Atos 6:8",
+        "votes": 79,
+        "connectedFrom": [
+          "Acts.1.8"
+        ]
+      },
+      {
+        "osis": "Luke.24.46-Luke.24.49",
+        "label": "Lucas 24:46-49",
+        "votes": 78,
+        "connectedFrom": [
+          "Acts.1.8"
+        ]
+      },
+      {
+        "osis": "Acts.2.1-Acts.2.4",
+        "label": "Atos 2:1-4",
+        "votes": 65,
+        "connectedFrom": [
+          "Acts.1.5",
+          "Acts.1.8"
+        ]
+      }
+    ],
+    "contra-conversao-paulo": [
+      {
+        "osis": "Acts.26.13-Acts.26.14",
+        "label": "Atos 26:13-14",
+        "votes": 9,
+        "connectedFrom": [
+          "Acts.9.7"
+        ]
+      },
+      {
+        "osis": "Dan.10.7",
+        "label": "Daniel 10:7",
+        "votes": 9,
+        "connectedFrom": [
+          "Acts.22.9",
+          "Acts.9.7"
+        ]
+      },
+      {
+        "osis": "Acts.21.40",
+        "label": "Atos 21:40",
+        "votes": 6,
+        "connectedFrom": [
+          "Acts.26.14"
+        ]
+      },
+      {
+        "osis": "John.12.29",
+        "label": "João 12:29",
+        "votes": 6,
+        "connectedFrom": [
+          "Acts.9.7"
+        ]
+      },
+      {
+        "osis": "Acts.22.2",
+        "label": "Atos 22:2",
+        "votes": 5,
+        "connectedFrom": [
+          "Acts.26.14"
+        ]
+      },
+      {
+        "osis": "Matt.24.40-Matt.24.41",
+        "label": "Mateus 24:40-41",
+        "votes": 5,
+        "connectedFrom": [
+          "Acts.9.7"
+        ]
+      }
+    ],
+    "contra-quem-matou-golias": [
+      {
+        "osis": "1Chr.20.5",
+        "label": "1 Crônicas 20:5",
+        "votes": 4,
+        "connectedFrom": [
+          "2Sam.21.19"
+        ]
+      },
+      {
+        "osis": "Judg.15.15",
+        "label": "Juízes 15:15",
+        "votes": 4,
+        "connectedFrom": [
+          "1Sam.17.50"
+        ]
+      }
+    ],
+    "contra-endemoninhados-gadara": [
+      {
+        "osis": "Luke.8.26-Luke.8.39",
+        "label": "Lucas 8:26-39",
+        "votes": 23,
+        "connectedFrom": [
+          "Matt.8.28"
+        ]
+      },
+      {
+        "osis": "Mark.5.1-Mark.5.20",
+        "label": "Marcos 5:1-20",
+        "votes": 22,
+        "connectedFrom": [
+          "Matt.8.28"
+        ]
+      },
+      {
+        "osis": "Acts.10.38",
+        "label": "Atos 10:38",
+        "votes": 14,
+        "connectedFrom": [
+          "Matt.8.28"
+        ]
+      },
+      {
+        "osis": "Matt.4.24",
+        "label": "Mateus 4:24",
+        "votes": 13,
+        "connectedFrom": [
+          "Matt.8.28"
+        ]
+      },
+      {
+        "osis": "Mark.1.23",
+        "label": "Marcos 1:23",
+        "votes": 8,
+        "connectedFrom": [
+          "Mark.5.2"
+        ]
+      },
+      {
+        "osis": "Isa.65.4",
+        "label": "Isaías 65:4",
+        "votes": 6,
+        "connectedFrom": [
+          "Mark.5.2"
+        ]
+      },
+      {
+        "osis": "Mark.5.8",
+        "label": "Marcos 5:8",
+        "votes": 6,
+        "connectedFrom": [
+          "Mark.5.2"
+        ]
+      },
+      {
+        "osis": "Luke.9.42",
+        "label": "Lucas 9:42",
+        "votes": 4,
+        "connectedFrom": [
+          "Mark.5.2"
+        ]
+      }
+    ],
+    "contra-cegos-jerico": [
+      {
+        "osis": "Luke.18.35-Luke.19.1",
+        "label": "Lucas 18:35-Lucas 19:1",
+        "votes": 25,
+        "connectedFrom": [
+          "Mark.10.46"
+        ]
+      },
+      {
+        "osis": "Matt.20.29-Matt.20.34",
+        "label": "Mateus 20:29-34",
+        "votes": 20,
+        "connectedFrom": [
+          "Luke.18.35",
+          "Mark.10.46"
+        ]
+      },
+      {
+        "osis": "John.9.8",
+        "label": "João 9:8",
+        "votes": 12,
+        "connectedFrom": [
+          "Mark.10.46"
+        ]
+      },
+      {
+        "osis": "Mark.10.46-Mark.10.52",
+        "label": "Marcos 10:46-52",
+        "votes": 12,
+        "connectedFrom": [
+          "Matt.20.29"
+        ]
+      },
+      {
+        "osis": "Luke.18.35-Luke.18.43",
+        "label": "Lucas 18:35-43",
+        "votes": 9,
+        "connectedFrom": [
+          "Matt.20.29"
+        ]
+      },
+      {
+        "osis": "Matt.9.27",
+        "label": "Mateus 9:27",
+        "votes": 8,
+        "connectedFrom": [
+          "Luke.18.38"
+        ]
+      },
+      {
+        "osis": "1Kgs.3.5-1Kgs.3.15",
+        "label": "1 Reis 3:5-15",
+        "votes": 7,
+        "connectedFrom": [
+          "Luke.18.41"
+        ]
+      },
+      {
+        "osis": "Luke.8.48",
+        "label": "Lucas 8:48",
+        "votes": 6,
+        "connectedFrom": [
+          "Luke.18.42"
+        ]
+      }
+    ],
+    "contra-deus-cria-mal": [
+      {
+        "osis": "Eccl.7.13-Eccl.7.14",
+        "label": "Eclesiastes 7:13-14",
+        "votes": 45,
+        "connectedFrom": [
+          "Isa.45.7"
+        ]
+      },
+      {
+        "osis": "Amos.3.6",
+        "label": "Amós 3:6",
+        "votes": 44,
+        "connectedFrom": [
+          "Isa.45.7"
+        ]
+      },
+      {
+        "osis": "Ps.75.7",
+        "label": "Salmos 75:7",
+        "votes": 33,
+        "connectedFrom": [
+          "Isa.45.7"
+        ]
+      },
+      {
+        "osis": "Job.2.10",
+        "label": "Jó 2:10",
+        "votes": 26,
+        "connectedFrom": [
+          "Isa.45.7"
+        ]
+      },
+      {
+        "osis": "Isa.31.2",
+        "label": "Isaías 31:2",
+        "votes": 25,
+        "connectedFrom": [
+          "Isa.45.7"
+        ]
+      },
+      {
+        "osis": "Amos.4.13",
+        "label": "Amós 4:13",
+        "votes": 23,
+        "connectedFrom": [
+          "Isa.45.7"
+        ]
+      },
+      {
+        "osis": "Jer.13.16",
+        "label": "Jeremias 13:16",
+        "votes": 18,
+        "connectedFrom": [
+          "Isa.45.7"
+        ]
+      },
+      {
+        "osis": "Jer.31.35",
+        "label": "Jeremias 31:35",
+        "votes": 17,
+        "connectedFrom": [
+          "Isa.45.7"
+        ]
+      }
+    ],
+    "contra-deus-se-arrepende": [
+      {
+        "osis": "1Sam.15.29",
+        "label": "1 Samuel 15:29",
+        "votes": 101,
+        "connectedFrom": [
+          "Gen.6.6",
+          "Num.23.19"
+        ]
+      },
+      {
+        "osis": "Jas.1.17",
+        "label": "Tiago 1:17",
+        "votes": 94,
+        "connectedFrom": [
+          "Num.23.19"
+        ]
+      },
+      {
+        "osis": "Mal.3.6",
+        "label": "Malaquias 3:6",
+        "votes": 89,
+        "connectedFrom": [
+          "Num.23.19"
+        ]
+      },
+      {
+        "osis": "Heb.6.18",
+        "label": "Hebreus 6:18",
+        "votes": 88,
+        "connectedFrom": [
+          "Num.23.19"
+        ]
+      },
+      {
+        "osis": "Titus.1.2",
+        "label": "Tito 1:2",
+        "votes": 79,
+        "connectedFrom": [
+          "Num.23.19"
+        ]
+      },
+      {
+        "osis": "Luke.21.33",
+        "label": "Lucas 21:33",
+        "votes": 68,
+        "connectedFrom": [
+          "Num.23.19"
+        ]
+      },
+      {
+        "osis": "Rom.11.29",
+        "label": "Romanos 11:29",
+        "votes": 68,
+        "connectedFrom": [
+          "Num.23.19"
+        ]
+      },
+      {
+        "osis": "Hab.2.3",
+        "label": "Habacuque 2:3",
+        "votes": 62,
+        "connectedFrom": [
+          "Num.23.19"
+        ]
+      }
+    ],
+    "contra-ira-deus": [
+      {
+        "osis": "Isa.54.7-Isa.54.8",
+        "label": "Isaías 54:7-8",
+        "votes": 88,
+        "connectedFrom": [
+          "Ps.30.5"
+        ]
+      },
+      {
+        "osis": "2Cor.4.17",
+        "label": "2 Coríntios 4:17",
+        "votes": 75,
+        "connectedFrom": [
+          "Ps.30.5"
+        ]
+      },
+      {
+        "osis": "Ps.126.5-Ps.126.6",
+        "label": "Salmos 126:5-6",
+        "votes": 63,
+        "connectedFrom": [
+          "Ps.30.5"
+        ]
+      },
+      {
+        "osis": "Matt.5.4",
+        "label": "Mateus 5:4",
+        "votes": 61,
+        "connectedFrom": [
+          "Ps.30.5"
+        ]
+      },
+      {
+        "osis": "John.16.20-John.16.22",
+        "label": "João 16:20-22",
+        "votes": 47,
+        "connectedFrom": [
+          "Ps.30.5"
+        ]
+      },
+      {
+        "osis": "Isa.26.20",
+        "label": "Isaías 26:20",
+        "votes": 45,
+        "connectedFrom": [
+          "Ps.30.5"
+        ]
+      },
+      {
+        "osis": "Ps.103.9",
+        "label": "Salmos 103:9",
+        "votes": 39,
+        "connectedFrom": [
+          "Ps.30.5"
+        ]
+      },
+      {
+        "osis": "Ps.16.11",
+        "label": "Salmos 16:11",
+        "votes": 36,
+        "connectedFrom": [
+          "Ps.30.5"
+        ]
+      }
+    ],
+    "contra-culpa-geracoes": [
+      {
+        "osis": "2Kgs.14.6",
+        "label": "2 Reis 14:6",
+        "votes": 39,
+        "connectedFrom": [
+          "Ezek.18.20"
+        ]
+      },
+      {
+        "osis": "Deut.5.9",
+        "label": "Deuteronômio 5:9",
+        "votes": 39,
+        "connectedFrom": [
+          "Exod.20.5"
+        ]
+      },
+      {
+        "osis": "Deut.24.16",
+        "label": "Deuteronômio 24:16",
+        "votes": 38,
+        "connectedFrom": [
+          "Ezek.18.20"
+        ]
+      },
+      {
+        "osis": "Num.14.18",
+        "label": "Números 14:18",
+        "votes": 34,
+        "connectedFrom": [
+          "Exod.20.5"
+        ]
+      },
+      {
+        "osis": "Ezek.18.4",
+        "label": "Ezequiel 18:4",
+        "votes": 26,
+        "connectedFrom": [
+          "Ezek.18.20"
+        ]
+      },
+      {
+        "osis": "Jer.31.29-Jer.31.30",
+        "label": "Jeremias 31:29-30",
+        "votes": 22,
+        "connectedFrom": [
+          "Ezek.18.20"
+        ]
+      },
+      {
+        "osis": "2Chr.25.4",
+        "label": "2 Crônicas 25:4",
+        "votes": 19,
+        "connectedFrom": [
+          "Ezek.18.20"
+        ]
+      },
+      {
+        "osis": "Matt.16.27",
+        "label": "Mateus 16:27",
+        "votes": 19,
+        "connectedFrom": [
+          "Ezek.18.20"
+        ]
+      }
+    ],
+    "contra-jesus-paz-espada": [
+      {
+        "osis": "Phil.4.7",
+        "label": "Filipenses 4:7",
+        "votes": 156,
+        "connectedFrom": [
+          "John.14.27"
+        ]
+      },
+      {
+        "osis": "John.16.33",
+        "label": "João 16:33",
+        "votes": 150,
+        "connectedFrom": [
+          "John.14.27"
+        ]
+      },
+      {
+        "osis": "Isa.41.10",
+        "label": "Isaías 41:10",
+        "votes": 126,
+        "connectedFrom": [
+          "John.14.27"
+        ]
+      },
+      {
+        "osis": "2Thess.3.16",
+        "label": "2 Tessalonicenses 3:16",
+        "votes": 113,
+        "connectedFrom": [
+          "John.14.27"
+        ]
+      },
+      {
+        "osis": "Col.3.15",
+        "label": "Colossenses 3:15",
+        "votes": 101,
+        "connectedFrom": [
+          "John.14.27"
+        ]
+      },
+      {
+        "osis": "2Tim.1.7",
+        "label": "2 Timóteo 1:7",
+        "votes": 75,
+        "connectedFrom": [
+          "John.14.27"
+        ]
+      },
+      {
+        "osis": "Rom.15.13",
+        "label": "Romanos 15:13",
+        "votes": 71,
+        "connectedFrom": [
+          "John.14.27"
+        ]
+      },
+      {
+        "osis": "Num.6.26",
+        "label": "Números 6:26",
+        "votes": 59,
+        "connectedFrom": [
+          "John.14.27"
+        ]
+      }
+    ],
+    "contra-honrar-ou-odiar-pais": [
+      {
+        "osis": "Matt.10.37",
+        "label": "Mateus 10:37",
+        "votes": 99,
+        "connectedFrom": [
+          "Luke.14.26"
+        ]
+      },
+      {
+        "osis": "Eph.6.1-Eph.6.3",
+        "label": "Efésios 6:1-3",
+        "votes": 75,
+        "connectedFrom": [
+          "Exod.20.12"
+        ]
+      },
+      {
+        "osis": "John.12.25",
+        "label": "João 12:25",
+        "votes": 69,
+        "connectedFrom": [
+          "Luke.14.26"
+        ]
+      },
+      {
+        "osis": "Col.3.20",
+        "label": "Colossenses 3:20",
+        "votes": 64,
+        "connectedFrom": [
+          "Exod.20.12"
+        ]
+      },
+      {
+        "osis": "Deut.5.16",
+        "label": "Deuteronômio 5:16",
+        "votes": 51,
+        "connectedFrom": [
+          "Exod.20.12"
+        ]
+      },
+      {
+        "osis": "Phil.3.8",
+        "label": "Filipenses 3:8",
+        "votes": 47,
+        "connectedFrom": [
+          "Luke.14.26"
+        ]
+      },
+      {
+        "osis": "Acts.20.24",
+        "label": "Atos 20:24",
+        "votes": 41,
+        "connectedFrom": [
+          "Luke.14.26"
+        ]
+      },
+      {
+        "osis": "Ps.73.25-Ps.73.26",
+        "label": "Salmos 73:25-26",
+        "votes": 35,
+        "connectedFrom": [
+          "Luke.14.26"
+        ]
+      }
+    ],
+    "contra-temer-deus": [
+      {
+        "osis": "2Tim.1.7",
+        "label": "2 Timóteo 1:7",
+        "votes": 150,
+        "connectedFrom": [
+          "1John.4.18"
+        ]
+      },
+      {
+        "osis": "Rom.8.15",
+        "label": "Romanos 8:15",
+        "votes": 100,
+        "connectedFrom": [
+          "1John.4.18"
+        ]
+      },
+      {
+        "osis": "1John.4.12",
+        "label": "1 João 4:12",
+        "votes": 74,
+        "connectedFrom": [
+          "1John.4.18"
+        ]
+      },
+      {
+        "osis": "Luke.1.74-Luke.1.75",
+        "label": "Lucas 1:74-75",
+        "votes": 59,
+        "connectedFrom": [
+          "1John.4.18"
+        ]
+      },
+      {
+        "osis": "Heb.12.28",
+        "label": "Hebreus 12:28",
+        "votes": 46,
+        "connectedFrom": [
+          "1John.4.18"
+        ]
+      },
+      {
+        "osis": "Jas.2.19",
+        "label": "Tiago 2:19",
+        "votes": 31,
+        "connectedFrom": [
+          "1John.4.18"
+        ]
+      },
+      {
+        "osis": "Ps.119.120",
+        "label": "Salmos 119:120",
+        "votes": 12,
+        "connectedFrom": [
+          "1John.4.18"
+        ]
+      },
+      {
+        "osis": "Deut.4.40",
+        "label": "Deuteronômio 4:40",
+        "votes": 11,
+        "connectedFrom": [
+          "Deut.6.2"
+        ]
+      }
+    ],
+    "contra-amar-inimigos": [
+      {
+        "osis": "Rom.12.14",
+        "label": "Romanos 12:14",
+        "votes": 92,
+        "connectedFrom": [
+          "Matt.5.44"
+        ]
+      },
+      {
+        "osis": "1Pet.3.9",
+        "label": "1 Pedro 3:9",
+        "votes": 84,
+        "connectedFrom": [
+          "Matt.5.44"
+        ]
+      },
+      {
+        "osis": "Luke.6.27-Luke.6.28",
+        "label": "Lucas 6:27-28",
+        "votes": 75,
+        "connectedFrom": [
+          "Matt.5.44"
+        ]
+      },
+      {
+        "osis": "Rom.12.20-Rom.12.21",
+        "label": "Romanos 12:20-21",
+        "votes": 74,
+        "connectedFrom": [
+          "Matt.5.44"
+        ]
+      },
+      {
+        "osis": "Prov.25.21-Prov.25.22",
+        "label": "Provérbios 25:21-22",
+        "votes": 57,
+        "connectedFrom": [
+          "Matt.5.44"
+        ]
+      },
+      {
+        "osis": "Luke.23.34",
+        "label": "Lucas 23:34",
+        "votes": 47,
+        "connectedFrom": [
+          "Matt.5.44"
+        ]
+      },
+      {
+        "osis": "1Pet.2.23",
+        "label": "1 Pedro 2:23",
+        "votes": 42,
+        "connectedFrom": [
+          "Matt.5.44"
+        ]
+      },
+      {
+        "osis": "Acts.7.60",
+        "label": "Atos 7:60",
+        "votes": 37,
+        "connectedFrom": [
+          "Matt.5.44"
+        ]
+      }
+    ],
+    "contra-todos-pecam": [
+      {
+        "osis": "Eccl.7.20",
+        "label": "Eclesiastes 7:20",
+        "votes": 250,
+        "connectedFrom": [
+          "Rom.3.23"
+        ]
+      },
+      {
+        "osis": "1John.1.8-1John.1.10",
+        "label": "1 João 1:8-10",
+        "votes": 148,
+        "connectedFrom": [
+          "Rom.3.23"
+        ]
+      },
+      {
+        "osis": "Rom.3.9",
+        "label": "Romanos 3:9",
+        "votes": 65,
+        "connectedFrom": [
+          "Rom.3.23"
+        ]
+      },
+      {
+        "osis": "Gal.3.22",
+        "label": "Gálatas 3:22",
+        "votes": 64,
+        "connectedFrom": [
+          "Rom.3.23"
+        ]
+      },
+      {
+        "osis": "1John.5.18",
+        "label": "1 João 5:18",
+        "votes": 44,
+        "connectedFrom": [
+          "1John.3.9"
+        ]
+      },
+      {
+        "osis": "Rom.11.32",
+        "label": "Romanos 11:32",
+        "votes": 42,
+        "connectedFrom": [
+          "Rom.3.23"
+        ]
+      },
+      {
+        "osis": "1Pet.1.23",
+        "label": "1 Pedro 1:23",
+        "votes": 32,
+        "connectedFrom": [
+          "1John.3.9"
+        ]
+      },
+      {
+        "osis": "Rom.3.19",
+        "label": "Romanos 3:19",
+        "votes": 29,
+        "connectedFrom": [
+          "Rom.3.23"
+        ]
+      }
+    ],
+    "contra-davi-pecado": [
+      {
+        "osis": "2Sam.12.13",
+        "label": "2 Samuel 12:13",
+        "votes": 9,
+        "connectedFrom": [
+          "2Sam.24.10"
+        ]
+      },
+      {
+        "osis": "1Kgs.14.8",
+        "label": "1 Reis 14:8",
+        "votes": 8,
+        "connectedFrom": [
+          "1Kgs.15.5"
+        ]
+      },
+      {
+        "osis": "1Sam.13.13",
+        "label": "1 Samuel 13:13",
+        "votes": 6,
+        "connectedFrom": [
+          "2Sam.24.10"
+        ]
+      },
+      {
+        "osis": "2Sam.11.15-2Sam.11.17",
+        "label": "2 Samuel 11:15-17",
+        "votes": 6,
+        "connectedFrom": [
+          "1Kgs.15.5"
+        ]
+      },
+      {
+        "osis": "Prov.28.13",
+        "label": "Provérbios 28:13",
+        "votes": 5,
+        "connectedFrom": [
+          "2Sam.24.10"
+        ]
+      },
+      {
+        "osis": "1Kgs.15.3",
+        "label": "1 Reis 15:3",
+        "votes": 4,
+        "connectedFrom": [
+          "1Kgs.15.5"
+        ]
+      },
+      {
+        "osis": "1Sam.24.5",
+        "label": "1 Samuel 24:5",
+        "votes": 4,
+        "connectedFrom": [
+          "2Sam.24.10"
+        ]
+      },
+      {
+        "osis": "2Chr.34.2",
+        "label": "2 Crônicas 34:2",
+        "votes": 4,
+        "connectedFrom": [
+          "1Kgs.15.5"
+        ]
+      }
+    ],
+    "contra-cavaleiros-davi": [
+      {
+        "osis": "Josh.11.6",
+        "label": "Josué 11:6",
+        "votes": 4,
+        "connectedFrom": [
+          "2Sam.8.4"
+        ]
+      },
+      {
+        "osis": "Josh.11.9",
+        "label": "Josué 11:9",
+        "votes": 4,
+        "connectedFrom": [
+          "2Sam.8.4"
+        ]
+      }
+    ],
+    "contra-mical-filhos": [
+      {
+        "osis": "1Sam.18.19",
+        "label": "1 Samuel 18:19",
+        "votes": 5,
+        "connectedFrom": [
+          "2Sam.21.8"
+        ]
+      },
+      {
+        "osis": "2Sam.3.7",
+        "label": "2 Samuel 3:7",
+        "votes": 5,
+        "connectedFrom": [
+          "2Sam.21.8"
+        ]
+      }
+    ],
+    "contra-conteudo-arca": [
+      {
+        "osis": "Exod.25.21",
+        "label": "Êxodo 25:21",
+        "votes": 10,
+        "connectedFrom": [
+          "1Kgs.8.9"
+        ]
+      },
+      {
+        "osis": "Num.17.10",
+        "label": "Números 17:10",
+        "votes": 10,
+        "connectedFrom": [
+          "Heb.9.4"
+        ]
+      },
+      {
+        "osis": "2Chr.5.10",
+        "label": "2 Crônicas 5:10",
+        "votes": 6,
+        "connectedFrom": [
+          "Heb.9.4"
+        ]
+      },
+      {
+        "osis": "Exod.26.33",
+        "label": "Êxodo 26:33",
+        "votes": 6,
+        "connectedFrom": [
+          "Heb.9.4"
+        ]
+      },
+      {
+        "osis": "Exod.40.3",
+        "label": "Êxodo 40:3",
+        "votes": 6,
+        "connectedFrom": [
+          "Heb.9.4"
+        ]
+      },
+      {
+        "osis": "Lev.16.12",
+        "label": "Levítico 16:12",
+        "votes": 6,
+        "connectedFrom": [
+          "Heb.9.4"
+        ]
+      },
+      {
+        "osis": "Exod.40.20",
+        "label": "Êxodo 40:20",
+        "votes": 5,
+        "connectedFrom": [
+          "1Kgs.8.9"
+        ]
+      },
+      {
+        "osis": "Deut.10.2-Deut.10.5",
+        "label": "Deuteronômio 10:2-5",
+        "votes": 4,
+        "connectedFrom": [
+          "1Kgs.8.9"
+        ]
+      }
+    ],
+    "contra-cajado-sandalias": [
+      {
+        "osis": "Luke.9.3",
+        "label": "Lucas 9:3",
+        "votes": 8,
+        "connectedFrom": [
+          "Mark.6.8"
+        ]
+      },
+      {
+        "osis": "Luke.22.35",
+        "label": "Lucas 22:35",
+        "votes": 7,
+        "connectedFrom": [
+          "Mark.6.8",
+          "Matt.10.9"
+        ]
+      },
+      {
+        "osis": "Matt.10.9-Matt.10.10",
+        "label": "Mateus 10:9-10",
+        "votes": 7,
+        "connectedFrom": [
+          "Mark.6.8"
+        ]
+      },
+      {
+        "osis": "1Tim.5.17-1Tim.5.18",
+        "label": "1 Timóteo 5:17-18",
+        "votes": 6,
+        "connectedFrom": [
+          "Matt.10.10"
+        ]
+      },
+      {
+        "osis": "Luke.10.4",
+        "label": "Lucas 10:4",
+        "votes": 6,
+        "connectedFrom": [
+          "Mark.6.8"
+        ]
+      },
+      {
+        "osis": "Luke.10.7-Luke.10.12",
+        "label": "Lucas 10:7-12",
+        "votes": 6,
+        "connectedFrom": [
+          "Matt.10.10"
+        ]
+      },
+      {
+        "osis": "1Cor.9.4-1Cor.9.14",
+        "label": "1 Coríntios 9:4-14",
+        "votes": 5,
+        "connectedFrom": [
+          "Matt.10.10"
+        ]
+      },
+      {
+        "osis": "Gal.6.6-Gal.6.7",
+        "label": "Gálatas 6:6-7",
+        "votes": 5,
+        "connectedFrom": [
+          "Matt.10.10"
+        ]
+      }
+    ],
+    "contra-centuriao-pessoalmente": [
+      {
+        "osis": "Ps.107.20",
+        "label": "Salmos 107:20",
+        "votes": 30,
+        "connectedFrom": [
+          "Matt.8.8"
+        ]
+      },
+      {
+        "osis": "Luke.7.6-Luke.7.7",
+        "label": "Lucas 7:6-7",
+        "votes": 26,
+        "connectedFrom": [
+          "Matt.8.8"
+        ]
+      },
+      {
+        "osis": "Ps.33.9",
+        "label": "Salmos 33:9",
+        "votes": 23,
+        "connectedFrom": [
+          "Matt.8.8"
+        ]
+      },
+      {
+        "osis": "Luke.7.1-Luke.7.10",
+        "label": "Lucas 7:1-10",
+        "votes": 19,
+        "connectedFrom": [
+          "Matt.8.5"
+        ]
+      },
+      {
+        "osis": "Mark.1.25-Mark.1.27",
+        "label": "Marcos 1:25-27",
+        "votes": 19,
+        "connectedFrom": [
+          "Matt.8.8"
+        ]
+      },
+      {
+        "osis": "Matt.8.3",
+        "label": "Mateus 8:3",
+        "votes": 15,
+        "connectedFrom": [
+          "Matt.8.8"
+        ]
+      },
+      {
+        "osis": "John.1.27",
+        "label": "João 1:27",
+        "votes": 14,
+        "connectedFrom": [
+          "Matt.8.8"
+        ]
+      },
+      {
+        "osis": "Matt.15.26-Matt.15.27",
+        "label": "Mateus 15:26-27",
+        "votes": 14,
+        "connectedFrom": [
+          "Matt.8.8"
+        ]
+      }
+    ],
+    "contra-figueira-secou": [
+      {
+        "osis": "John.15.6",
+        "label": "João 15:6",
+        "votes": 13,
+        "connectedFrom": [
+          "Mark.11.20",
+          "Matt.21.19"
+        ]
+      },
+      {
+        "osis": "Mark.11.14",
+        "label": "Marcos 11:14",
+        "votes": 13,
+        "connectedFrom": [
+          "Mark.11.20",
+          "Matt.21.19"
+        ]
+      },
+      {
+        "osis": "Titus.1.16",
+        "label": "Tito 1:16",
+        "votes": 12,
+        "connectedFrom": [
+          "Matt.21.19"
+        ]
+      },
+      {
+        "osis": "Luke.13.6-Luke.13.9",
+        "label": "Lucas 13:6-9",
+        "votes": 11,
+        "connectedFrom": [
+          "Matt.21.19"
+        ]
+      },
+      {
+        "osis": "Luke.3.9",
+        "label": "Lucas 3:9",
+        "votes": 11,
+        "connectedFrom": [
+          "Matt.21.19"
+        ]
+      },
+      {
+        "osis": "John.15.2",
+        "label": "João 15:2",
+        "votes": 10,
+        "connectedFrom": [
+          "Matt.21.19"
+        ]
+      },
+      {
+        "osis": "2Tim.3.5",
+        "label": "2 Timóteo 3:5",
+        "votes": 8,
+        "connectedFrom": [
+          "Matt.21.19"
+        ]
+      },
+      {
+        "osis": "Isa.5.4-Isa.5.5",
+        "label": "Isaías 5:4-5",
+        "votes": 8,
+        "connectedFrom": [
+          "Matt.21.19"
+        ]
+      }
+    ],
+    "contra-galo-pedro": [
+      {
+        "osis": "John.13.38",
+        "label": "João 13:38",
+        "votes": 6,
+        "connectedFrom": [
+          "Matt.26.34"
+        ]
+      },
+      {
+        "osis": "Luke.22.34",
+        "label": "Lucas 22:34",
+        "votes": 4,
+        "connectedFrom": [
+          "Matt.26.34"
+        ]
+      }
+    ],
+    "contra-batismo-formula": [
+      {
+        "osis": "Mark.16.15-Mark.16.16",
+        "label": "Marcos 16:15-16",
+        "votes": 186,
+        "connectedFrom": [
+          "Matt.28.19"
+        ]
+      },
+      {
+        "osis": "Acts.2.38-Acts.2.39",
+        "label": "Atos 2:38-39",
+        "votes": 109,
+        "connectedFrom": [
+          "Matt.28.19"
+        ]
+      },
+      {
+        "osis": "Acts.22.16",
+        "label": "Atos 22:16",
+        "votes": 91,
+        "connectedFrom": [
+          "Acts.2.38"
+        ]
+      },
+      {
+        "osis": "Acts.1.8",
+        "label": "Atos 1:8",
+        "votes": 90,
+        "connectedFrom": [
+          "Matt.28.19"
+        ]
+      },
+      {
+        "osis": "Mark.16.16",
+        "label": "Marcos 16:16",
+        "votes": 75,
+        "connectedFrom": [
+          "Acts.2.38"
+        ]
+      },
+      {
+        "osis": "Luke.24.47-Luke.24.48",
+        "label": "Lucas 24:47-48",
+        "votes": 74,
+        "connectedFrom": [
+          "Matt.28.19"
+        ]
+      },
+      {
+        "osis": "Acts.8.12",
+        "label": "Atos 8:12",
+        "votes": 68,
+        "connectedFrom": [
+          "Acts.2.38"
+        ]
+      },
+      {
+        "osis": "Acts.19.3-Acts.19.5",
+        "label": "Atos 19:3-5",
+        "votes": 61,
+        "connectedFrom": [
+          "Matt.28.19"
+        ]
+      }
+    ],
+    "contra-circuncisao": [
+      {
+        "osis": "Gal.5.6",
+        "label": "Gálatas 5:6",
+        "votes": 8,
+        "connectedFrom": [
+          "Gal.5.2"
+        ]
+      },
+      {
+        "osis": "Acts.15.1",
+        "label": "Atos 15:1",
+        "votes": 6,
+        "connectedFrom": [
+          "Gal.5.2"
+        ]
+      },
+      {
+        "osis": "Exod.4.24-Exod.4.26",
+        "label": "Êxodo 4:24-26",
+        "votes": 5,
+        "connectedFrom": [
+          "Gen.17.14"
+        ]
+      },
+      {
+        "osis": "Exod.12.44",
+        "label": "Êxodo 12:44",
+        "votes": 4,
+        "connectedFrom": [
+          "Gen.17.13"
+        ]
+      },
+      {
+        "osis": "Gal.2.3-Gal.2.5",
+        "label": "Gálatas 2:3-5",
+        "votes": 4,
+        "connectedFrom": [
+          "Gal.5.2"
+        ]
+      },
+      {
+        "osis": "Rom.9.31-Rom.9.32",
+        "label": "Romanos 9:31-32",
+        "votes": 4,
+        "connectedFrom": [
+          "Gal.5.2"
+        ]
+      }
+    ],
+    "contra-geracoes-mateus": [
+      {
+        "osis": "1Chr.3.17",
+        "label": "1 Crônicas 3:17",
+        "votes": 6,
+        "connectedFrom": [
+          "Matt.1.12"
+        ]
+      },
+      {
+        "osis": "Matt.27.17",
+        "label": "Mateus 27:17",
+        "votes": 6,
+        "connectedFrom": [
+          "Matt.1.16"
+        ]
+      },
+      {
+        "osis": "John.4.25",
+        "label": "João 4:25",
+        "votes": 5,
+        "connectedFrom": [
+          "Matt.1.16"
+        ]
+      },
+      {
+        "osis": "Luke.3.23",
+        "label": "Lucas 3:23",
+        "votes": 5,
+        "connectedFrom": [
+          "Matt.1.16"
+        ]
+      },
+      {
+        "osis": "Luke.1.31-Luke.1.35",
+        "label": "Lucas 1:31-35",
+        "votes": 4,
+        "connectedFrom": [
+          "Matt.1.16"
+        ]
+      },
+      {
+        "osis": "Matt.1.11-Matt.1.12",
+        "label": "Mateus 1:11-12",
+        "votes": 4,
+        "connectedFrom": [
+          "Matt.1.17"
+        ]
+      },
+      {
+        "osis": "Matt.27.22",
+        "label": "Mateus 27:22",
+        "votes": 4,
+        "connectedFrom": [
+          "Matt.1.16"
+        ]
+      }
+    ],
+    "contra-morte-arao": [
+      {
+        "osis": "Num.33.38",
+        "label": "Números 33:38",
+        "votes": 5,
+        "connectedFrom": [
+          "Deut.10.6"
+        ]
+      },
+      {
+        "osis": "Num.20.23-Num.20.28",
+        "label": "Números 20:23-28",
+        "votes": 4,
+        "connectedFrom": [
+          "Deut.10.6"
+        ]
+      }
+    ],
+    "contra-coracao-farao": [
+      {
+        "osis": "Eccl.8.11",
+        "label": "Eclesiastes 8:11",
+        "votes": 6,
+        "connectedFrom": [
+          "Exod.8.15"
+        ]
+      },
+      {
+        "osis": "Exod.4.21",
+        "label": "Êxodo 4:21",
+        "votes": 6,
+        "connectedFrom": [
+          "Exod.8.15",
+          "Exod.9.12"
+        ]
+      },
+      {
+        "osis": "Isa.26.10",
+        "label": "Isaías 26:10",
+        "votes": 6,
+        "connectedFrom": [
+          "Exod.8.15"
+        ]
+      },
+      {
+        "osis": "Exod.7.4",
+        "label": "Êxodo 7:4",
+        "votes": 5,
+        "connectedFrom": [
+          "Exod.8.15"
+        ]
+      },
+      {
+        "osis": "Heb.3.15",
+        "label": "Hebreus 3:15",
+        "votes": 5,
+        "connectedFrom": [
+          "Exod.8.15"
+        ]
+      },
+      {
+        "osis": "Heb.3.8",
+        "label": "Hebreus 3:8",
+        "votes": 5,
+        "connectedFrom": [
+          "Exod.8.15"
+        ]
+      },
+      {
+        "osis": "Exod.14.5",
+        "label": "Êxodo 14:5",
+        "votes": 4,
+        "connectedFrom": [
+          "Exod.8.15"
+        ]
+      },
+      {
+        "osis": "Exod.7.13-Exod.7.14",
+        "label": "Êxodo 7:13-14",
+        "votes": 4,
+        "connectedFrom": [
+          "Exod.8.15"
+        ]
+      }
+    ]
+  }
+}

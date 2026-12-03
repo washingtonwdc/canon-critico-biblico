@@ -22,3 +22,14 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Enrichment temporary artifacts
+scripts/.enrichment-checkpoint.jsonl
+scripts/.entries.backup.json
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example

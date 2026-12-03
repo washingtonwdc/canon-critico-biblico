@@ -12,19 +12,35 @@ export interface BookPosition {
 
 export const TOTAL_CHAPTERS = 1189;
 
-export function buildBookLayout(books: Book[]): {
+export const FOCUSED_BOOK_WIDTH = 0.8;
+
+export function buildBookLayout(
+  books: Book[],
+  focusedBookId: string | 'all' = 'all'
+): {
   positions: BookPosition[];
   byId: Record<string, BookPosition>;
 } {
-  let cursor = 0;
+  const hasFocusedBook = books.some((book) => book.id === focusedBookId);
+  const otherChapterCount = books.reduce(
+    (total, book) => total + (book.id === focusedBookId ? 0 : book.chapters),
+    0
+  );
+  let chapterCursor = 0;
+  let layoutCursor = 0;
   const positions: BookPosition[] = [];
   const byId: Record<string, BookPosition> = {};
 
   for (const book of books) {
-    const startChapter = cursor;
-    const endChapter = cursor + book.chapters;
-    const xStart = startChapter / TOTAL_CHAPTERS;
-    const xEnd = endChapter / TOTAL_CHAPTERS;
+    const startChapter = chapterCursor;
+    const endChapter = chapterCursor + book.chapters;
+    const width = hasFocusedBook
+      ? book.id === focusedBookId
+        ? FOCUSED_BOOK_WIDTH
+        : ((1 - FOCUSED_BOOK_WIDTH) * book.chapters) / otherChapterCount
+      : book.chapters / TOTAL_CHAPTERS;
+    const xStart = layoutCursor;
+    const xEnd = xStart + width;
     const pos: BookPosition = {
       book,
       startChapter,
@@ -32,11 +48,12 @@ export function buildBookLayout(books: Book[]): {
       xStart,
       xEnd,
       xCenter: (xStart + xEnd) / 2,
-      width: xEnd - xStart,
+      width,
     };
     positions.push(pos);
     byId[book.id] = pos;
-    cursor = endChapter;
+    chapterCursor = endChapter;
+    layoutCursor = xEnd;
   }
 
   return { positions, byId };

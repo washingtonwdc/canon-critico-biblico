@@ -5,11 +5,13 @@ import {
   ChevronLeft,
   ChevronRight,
   Columns2,
+  Highlighter,
   RotateCcw,
   Settings,
+  X,
 } from 'lucide-react';
-import { CATEGORIES } from '../data/categories';
-import type { AnnotationEntry, Book } from '../types/bible';
+import { CATEGORIES, CATEGORY_LIST } from '../data/categories';
+import type { AnnotationEntry, Book, CategoryId } from '../types/bible';
 import {
   BIBLE_VERSION_LIST,
   BIBLE_VERSIONS,
@@ -23,11 +25,15 @@ import { CategoryIcon } from './CategoryIcon';
 type ReaderFontFamily = 'serif' | 'sans';
 type ReaderThemeId = 'auto' | 'sepia' | 'paper' | 'night' | 'contrast';
 
+const ALL_CATEGORY_IDS: CategoryId[] = CATEGORY_LIST.map((c) => c.id);
+
 interface ReaderPrefs {
   fontSize: number;
   lineHeight: number;
   fontFamily: ReaderFontFamily;
   theme: ReaderThemeId;
+  highlightAnnotatedVerses: boolean;
+  highlightedCategories: CategoryId[];
 }
 
 const DEFAULT_READER_PREFS: ReaderPrefs = {
@@ -35,6 +41,8 @@ const DEFAULT_READER_PREFS: ReaderPrefs = {
   lineHeight: 1.85,
   fontFamily: 'serif',
   theme: 'auto',
+  highlightAnnotatedVerses: false,
+  highlightedCategories: ALL_CATEGORY_IDS,
 };
 
 const READER_THEMES: Record<
@@ -100,11 +108,21 @@ interface BibleParallelReaderProps {
 }
 
 function verseMatchesRange(verseNum: number, verseSpec: string): boolean {
-  const m = String(verseSpec).match(/^(\d+)(?:\s*-\s*(\d+))?/);
-  if (!m) return false;
-  const start = parseInt(m[1], 10);
-  const end = m[2] ? parseInt(m[2], 10) : start;
-  return verseNum >= start && verseNum <= end;
+  const parts = String(verseSpec)
+    .split(/[,;]+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  for (const part of parts) {
+    const m = part.match(/^(\d+)[a-zA-Z]?(?:\s*[-–—]\s*(\d+)[a-zA-Z]?)?/);
+    if (!m) continue;
+    const start = parseInt(m[1], 10);
+    const end = m[2] ? parseInt(m[2], 10) : start;
+    if (verseNum >= start && verseNum <= end) {
+      return true;
+    }
+  }
+  return false;
 }
 
 interface VerseCrossRef {
@@ -123,6 +141,7 @@ function RunningChapterText({
   prefs,
   onSelectVerseNote,
   mutedText = false,
+  markScrollTarget = false,
 }: {
   verses: string[];
   bookId: string;
@@ -134,6 +153,7 @@ function RunningChapterText({
   prefs: ReaderPrefs;
   onSelectVerseNote: (entry: AnnotationEntry, verseNum: number) => void;
   mutedText?: boolean;
+  markScrollTarget?: boolean;
 }) {
   // Map each verse to its primary note + study-Bible cross-references to other passages
   const verseInfoMap = useMemo(() => {
@@ -223,12 +243,41 @@ function RunningChapterText({
                 .join(', ')}`
             : '';
 
-        const isTempHighlighted =
+        const isTargetHighlighted =
           highlightedVerseSpec !== null &&
           verseMatchesRange(verseNum, highlightedVerseSpec);
+        const isFirstTargetVerse =
+          markScrollTarget &&
+          isTargetHighlighted &&
+          (verseNum === 1 ||
+            !verseMatchesRange(verseNum - 1, highlightedVerseSpec));
+        const activeHighlightCats = new Set(prefs.highlightedCategories);
+        const matchingHighlightEntry =
+          prefs.highlightAnnotatedVerses && info
+            ? chapterAnnotations.find(
+                (e) =>
+                  activeHighlightCats.has(e.category) &&
+                  e.passages.some(
+                    (p) =>
+                      p.bookId === bookId &&
+                      p.chapter === chapter &&
+                      verseMatchesRange(verseNum, p.verse)
+                  )
+              )
+            : undefined;
+        const highlightCat = matchingHighlightEntry
+          ? CATEGORIES[matchingHighlightEntry.category]
+          : null;
+        const isAnnotatedHighlighted =
+          !isTargetHighlighted &&
+          Boolean(matchingHighlightEntry && highlightCat);
 
         return (
-          <span key={verseNum} className="inline">
+          <span
+            key={verseNum}
+            data-target-verse={isFirstTargetVerse ? 'true' : undefined}
+            className="inline scroll-mt-28"
+          >
             {info && cat ? (
               <sup
                 role="button"
@@ -256,11 +305,35 @@ function RunningChapterText({
               </sup>
             )}
             <span
-              key={isTempHighlighted ? `hl-${verseNum}-${highlightTick}` : `txt-${verseNum}`}
+              key={
+                isTargetHighlighted
+                  ? `hl-${verseNum}-${highlightTick}`
+                  : `txt-${verseNum}`
+              }
+              onClick={
+                isAnnotatedHighlighted && matchingHighlightEntry
+                  ? () => onSelectVerseNote(matchingHighlightEntry, verseNum)
+                  : undefined
+              }
+              title={
+                isAnnotatedHighlighted && matchingHighlightEntry && highlightCat
+                  ? `${highlightCat.label}: ${matchingHighlightEntry.title}${crossRefHint} (clique para abrir)`
+                  : undefined
+              }
+              style={
+                isAnnotatedHighlighted && highlightCat
+                  ? {
+                      backgroundColor: highlightCat.bgSubtle,
+                      borderBottom: `1.5px solid ${highlightCat.borderSubtle}`,
+                    }
+                  : undefined
+              }
               className={
-                isTempHighlighted
-                  ? 'verse-temp-highlight'
-                  : 'verse-hover-trail'
+                isTargetHighlighted
+                  ? 'verse-target-highlight'
+                  : isAnnotatedHighlighted
+                    ? 'verse-annotated-highlight'
+                    : 'verse-hover-trail'
               }
             >
               {verseText}
@@ -302,6 +375,7 @@ export function BibleParallelReader({
   const [prefs, setPrefs] = useState<ReaderPrefs>(loadReaderPrefs);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const settingsRef = useRef<HTMLDivElement>(null);
+  const readerContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
@@ -328,14 +402,6 @@ export function BibleParallelReader({
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [settingsOpen]);
-
-  useEffect(() => {
-    if (!highlightState.spec) return;
-    const timer = window.setTimeout(() => {
-      setHighlightState((prev) => ({ ...prev, spec: null }));
-    }, 30000);
-    return () => window.clearTimeout(timer);
-  }, [highlightState]);
 
   const handleSelectVerseNote = (entry: AnnotationEntry, verseNum: number) => {
     setHighlightState({ spec: String(verseNum), tick: Date.now() });
@@ -395,6 +461,20 @@ export function BibleParallelReader({
     [bibles, leftVersion, currentBook.order, chapter]
   );
 
+  // Smoothly scroll to the highlighted passage once the chapter verses render
+  useEffect(() => {
+    if (!highlightState.spec || leftVerses.length === 0) return;
+    const frame = window.requestAnimationFrame(() => {
+      const target = readerContainerRef.current?.querySelector<HTMLElement>(
+        '[data-target-verse="true"]'
+      );
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [highlightState.spec, highlightState.tick, leftVerses.length, bookId, chapter]);
+
   const rightVerses = useMemo(() => {
     if (rightVersion === 'none') return [];
     return getChapterVerses(bibles[rightVersion], currentBook.order, chapter);
@@ -409,9 +489,16 @@ export function BibleParallelReader({
   const handleBookChange = (nextBookId: string) => {
     setBookId(nextBookId);
     setChapter(1);
+    setHighlightState((prev) => (prev.spec ? { ...prev, spec: null } : prev));
+  };
+
+  const handleChapterChange = (nextChapter: number) => {
+    setChapter(nextChapter);
+    setHighlightState((prev) => (prev.spec ? { ...prev, spec: null } : prev));
   };
 
   const handlePrevChapter = () => {
+    setHighlightState((prev) => (prev.spec ? { ...prev, spec: null } : prev));
     if (chapter > 1) {
       setChapter((c) => c - 1);
     } else if (currentBook.order > 1) {
@@ -422,6 +509,7 @@ export function BibleParallelReader({
   };
 
   const handleNextChapter = () => {
+    setHighlightState((prev) => (prev.spec ? { ...prev, spec: null } : prev));
     if (chapter < currentBook.chapters) {
       setChapter((c) => c + 1);
     } else if (currentBook.order < books.length) {
@@ -446,10 +534,11 @@ export function BibleParallelReader({
       className="space-y-5"
     >
       {/* Bible.com-inspired Control Bar */}
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 mr-1">
-            <BookOpen className="w-4 h-4 text-[var(--text-accent)]" aria-hidden="true" />
+      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+        {/* Passage Navigation Group */}
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 min-w-0">
+          <div className="inline-flex items-center gap-1.5 shrink-0 pr-1">
+            <BookOpen className="w-4 h-4 text-[var(--text-accent)] shrink-0" aria-hidden="true" />
             <span className="text-xs font-semibold text-[var(--text-secondary)]">
               Passagem
             </span>
@@ -462,7 +551,7 @@ export function BibleParallelReader({
             id="reader-book"
             value={currentBook.id}
             onChange={(e) => handleBookChange(e.target.value)}
-            className="flex-1 sm:flex-none min-w-0 px-3 py-1.5 rounded-lg text-sm font-medium bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-strong)] cursor-pointer"
+            className="h-9 flex-1 sm:flex-none min-w-0 sm:min-w-[165px] px-3 rounded-lg text-sm font-medium bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-strong)] cursor-pointer"
           >
             <optgroup label="Antigo Testamento">
               {books
@@ -484,52 +573,66 @@ export function BibleParallelReader({
             </optgroup>
           </select>
 
-          <label htmlFor="reader-chapter" className="sr-only">
-            Capítulo
-          </label>
-          <select
-            id="reader-chapter"
-            value={chapter}
-            onChange={(e) => setChapter(Number(e.target.value))}
-            className="px-3 py-1.5 rounded-lg text-sm font-medium bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-strong)] tabular-nums cursor-pointer"
-          >
-            {Array.from({ length: currentBook.chapters }, (_, i) => i + 1).map(
-              (ch) => (
-                <option key={ch} value={ch}>
-                  Capítulo {ch}
-                </option>
-              )
-            )}
-          </select>
+          <div className="inline-flex items-center gap-1.5 shrink-0">
+            <label htmlFor="reader-chapter" className="sr-only">
+              Capítulo
+            </label>
+            <select
+              id="reader-chapter"
+              value={chapter}
+              onChange={(e) => handleChapterChange(Number(e.target.value))}
+              className="h-9 px-3 rounded-lg text-sm font-medium bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-strong)] tabular-nums cursor-pointer"
+            >
+              {Array.from({ length: currentBook.chapters }, (_, i) => i + 1).map(
+                (ch) => (
+                  <option key={ch} value={ch}>
+                    Capítulo {ch}
+                  </option>
+                )
+              )}
+            </select>
 
-          <div className="inline-flex items-center gap-1 ml-1">
-            <button
-              type="button"
-              onClick={handlePrevChapter}
-              disabled={currentBook.order === 1 && chapter === 1}
-              aria-label="Capítulo anterior"
-              className="p-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={handleNextChapter}
-              disabled={
-                currentBook.order === books.length &&
-                chapter === currentBook.chapters
-              }
-              aria-label="Próximo capítulo"
-              className="p-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            >
-              <ChevronRight className="w-4 h-4" aria-hidden="true" />
-            </button>
+            <div className="inline-flex items-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] overflow-hidden shrink-0">
+              <button
+                type="button"
+                onClick={handlePrevChapter}
+                disabled={currentBook.order === 1 && chapter === 1}
+                aria-label="Capítulo anterior"
+                title="Capítulo anterior"
+                className="h-9 w-8 inline-flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <span className="w-px h-4 bg-[var(--border-subtle)]" aria-hidden="true" />
+              <button
+                type="button"
+                onClick={handleNextChapter}
+                disabled={
+                  currentBook.order === books.length &&
+                  chapter === currentBook.chapters
+                }
+                aria-label="Próximo capítulo"
+                title="Próximo capítulo"
+                className="h-9 w-8 inline-flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+              >
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 w-full sm:w-auto">
+        <div className="hidden xl:block w-px h-6 bg-[var(--border-subtle)] shrink-0" aria-hidden="true" />
+
+        {/* Translation / Parallel Mode Group */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
+          <div className="inline-flex items-center gap-1.5 shrink-0 pr-1">
             <Columns2 className="w-4 h-4 text-[var(--text-muted)] shrink-0" aria-hidden="true" />
+            <span className="text-xs font-semibold text-[var(--text-secondary)]">
+              Versões
+            </span>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0 flex-1">
             <label htmlFor="reader-v1" className="sr-only">
               Versão principal
             </label>
@@ -537,7 +640,7 @@ export function BibleParallelReader({
               id="reader-v1"
               value={leftVersion}
               onChange={(e) => setLeftVersion(e.target.value as BibleVersionId)}
-              className="w-full sm:w-auto max-w-full px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-elevated)] text-[var(--text-accent)] border border-[var(--border-strong)] cursor-pointer"
+              className="h-9 w-full sm:w-[225px] min-w-0 px-2.5 rounded-lg text-xs font-semibold bg-[var(--bg-elevated)] text-[var(--text-accent)] border border-[var(--border-strong)] cursor-pointer truncate"
             >
               {BIBLE_VERSION_LIST.map((v) => (
                 <option key={v.id} value={v.id}>
@@ -545,21 +648,19 @@ export function BibleParallelReader({
                 </option>
               ))}
             </select>
-          </div>
 
-          {isParallel && (
-            <button
-              type="button"
-              onClick={swapVersions}
-              aria-label="Inverter colunas das versões"
-              title="Inverter colunas"
-              className="p-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
-            >
-              <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-          )}
+            {isParallel && (
+              <button
+                type="button"
+                onClick={swapVersions}
+                aria-label="Inverter colunas das versões"
+                title="Inverter colunas"
+                className="h-9 w-9 shrink-0 self-center inline-flex items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-canvas)] cursor-pointer transition-colors"
+              >
+                <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            )}
 
-          <div className="flex items-center gap-1.5 w-full sm:w-auto">
             <label htmlFor="reader-v2" className="sr-only">
               Versão paralela
             </label>
@@ -569,7 +670,7 @@ export function BibleParallelReader({
               onChange={(e) =>
                 setRightVersion(e.target.value as BibleVersionId | 'none')
               }
-              className="w-full sm:w-auto max-w-full px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-elevated)] text-[var(--text-accent-sky)] border border-[var(--border-strong)] cursor-pointer"
+              className="h-9 w-full sm:w-[215px] min-w-0 px-2.5 rounded-lg text-xs font-semibold bg-[var(--bg-elevated)] text-[var(--text-accent-sky)] border border-[var(--border-strong)] cursor-pointer truncate"
             >
               <option value="none">Modo coluna única</option>
               {BIBLE_VERSION_LIST.map((v) => (
@@ -583,9 +684,9 @@ export function BibleParallelReader({
       </div>
 
       {/* Chapter Title & Reader Settings Gear */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-        <div>
-          <h2 className="font-display-serif text-2xl sm:text-3xl font-medium text-[var(--text-primary)]">
+      <div className="flex items-start justify-between gap-3 px-1">
+        <div className="min-w-0 flex-1">
+          <h2 className="font-display-serif text-xl sm:text-3xl font-medium text-[var(--text-primary)] leading-tight">
             {currentBook.name} {chapter}
           </h2>
           <p className="text-xs text-[var(--text-muted)] tabular-nums mt-0.5">
@@ -600,13 +701,13 @@ export function BibleParallelReader({
         </div>
 
         {/* Top-right Settings Gear */}
-        <div ref={settingsRef} className="relative">
+        <div ref={settingsRef} className="relative shrink-0">
           <button
             type="button"
             onClick={() => setSettingsOpen((o) => !o)}
             aria-expanded={settingsOpen}
-            aria-label="Personalizar fonte, espaçamento e cor da leitura"
-            title="Personalizar leitura"
+            aria-label="Personalizar fonte, espaçamento, destaque e cor da leitura"
+            title="Configurações de leitura"
             className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
               settingsOpen
                 ? 'bg-[var(--bg-elevated)] text-[var(--text-accent)] border-[var(--accent-focus)]'
@@ -614,14 +715,20 @@ export function BibleParallelReader({
             }`}
           >
             <Settings className="w-4 h-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Aparência</span>
+            <span className="hidden sm:inline">Configurações</span>
+            {prefs.highlightAnnotatedVerses && (
+              <span
+                className="w-2 h-2 rounded-full bg-amber-500"
+                title="Destaque das anotações ativado"
+              />
+            )}
           </button>
 
           {settingsOpen && (
             <div
               role="dialog"
               aria-label="Configurações de leitura"
-              className="absolute right-0 mt-2 w-72 sm:w-80 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-4 shadow-2xl z-30 space-y-4"
+              className="absolute right-0 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-4 shadow-2xl z-30 space-y-4"
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-[var(--text-primary)]">
@@ -760,10 +867,126 @@ export function BibleParallelReader({
                   ))}
                 </div>
               </div>
+              {/* Highlight All Annotated Verses Toggle */}
+              <div className="pt-3 border-t border-[var(--border-subtle)] space-y-1.5">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+                      <Highlighter className="w-3.5 h-3.5 text-[var(--text-accent)] shrink-0" aria-hidden="true" />
+                      Destacar versículos anotados
+                    </span>
+                    <p className="text-[11px] text-[var(--text-muted)] leading-snug mt-0.5">
+                      Realça no texto todos os versículos listados nas{' '}
+                      <span className="tabular-nums font-medium">
+                        {entries.length.toLocaleString('pt-BR')}
+                      </span>{' '}
+                      anotações.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={prefs.highlightAnnotatedVerses}
+                    aria-label="Destacar todos os versículos anotados na Bíblia completa"
+                    onClick={() =>
+                      setPrefs((p) => ({
+                        ...p,
+                        highlightAnnotatedVerses: !p.highlightAnnotatedVerses,
+                      }))
+                    }
+                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors cursor-pointer ${
+                      prefs.highlightAnnotatedVerses
+                        ? 'bg-amber-500 border-amber-500'
+                        : 'bg-[var(--bg-surface)] border-[var(--border-strong)]'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${
+                        prefs.highlightAnnotatedVerses
+                          ? 'translate-x-5'
+                          : 'translate-x-1'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {prefs.highlightAnnotatedVerses && (
+                  <div className="pt-2 space-y-1.5">
+                    <span className="block text-[10px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                      Filtrar categorias destacadas
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {CATEGORY_LIST.map((cat) => {
+                        const isCatOn = prefs.highlightedCategories.includes(cat.id);
+                        return (
+                          <button
+                            key={cat.id}
+                            type="button"
+                            aria-pressed={isCatOn}
+                            onClick={() =>
+                              setPrefs((p) => {
+                                const exists = p.highlightedCategories.includes(cat.id);
+                                const next = exists
+                                  ? p.highlightedCategories.filter((id) => id !== cat.id)
+                                  : [...p.highlightedCategories, cat.id];
+                                return {
+                                  ...p,
+                                  highlightedCategories:
+                                    next.length > 0 ? next : ALL_CATEGORY_IDS,
+                                };
+                              })
+                            }
+                            style={
+                              isCatOn
+                                ? {
+                                    color: cat.color,
+                                    backgroundColor: cat.bgSubtle,
+                                    borderColor: cat.borderSubtle,
+                                  }
+                                : undefined
+                            }
+                            className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
+                              isCatOn
+                                ? ''
+                                : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-subtle)] opacity-60'
+                            }`}
+                          >
+                            <CategoryIcon category={cat.id} className="w-3 h-3" />
+                            <span>{cat.shortLabel}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </div>
       </div>
+
+      {/* Active Highlighted Passage Banner */}
+      {highlightState.spec && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl border border-amber-500/40 bg-amber-500/12 text-xs text-[var(--text-primary)]">
+          <div className="flex items-center gap-2">
+            <Highlighter className="w-3.5 h-3.5 text-[var(--text-accent)] shrink-0" aria-hidden="true" />
+            <span>
+              Trecho em destaque:{' '}
+              <strong className="font-semibold">
+                {currentBook.name} {chapter}:{highlightState.spec}
+              </strong>
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setHighlightState((prev) => ({ ...prev, spec: null }))}
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] transition-colors cursor-pointer"
+          >
+            <X className="w-3 h-3" aria-hidden="true" />
+            Limpar destaque
+          </button>
+        </div>
+      )}
 
       {/* Running Prose Reading Area (Texto Corrido com Referências Cruzadas) */}
       {error ? (
@@ -775,7 +998,10 @@ export function BibleParallelReader({
           Carregando texto bíblico...
         </div>
       ) : (
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 overflow-hidden">
+        <div
+          ref={readerContainerRef}
+          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 overflow-hidden"
+        >
           {isParallel && (
             <div className="grid grid-cols-1 md:grid-cols-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/80">
               <div className="px-6 py-2.5 text-xs font-semibold text-[var(--text-accent)]">
@@ -817,6 +1043,7 @@ export function BibleParallelReader({
                   highlightTick={highlightState.tick}
                   prefs={prefs}
                   onSelectVerseNote={handleSelectVerseNote}
+                  markScrollTarget
                 />
               </div>
             </article>
