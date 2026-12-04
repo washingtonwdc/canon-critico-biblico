@@ -602,17 +602,16 @@ export function App() {
       >
         {/* Editorial Opening Strip (only on Arcos tab without active filters after load) */}
         {activeTab === 'arcos' && !entriesLoading && !hasActiveFilters && (
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 pb-3 border-b border-[var(--border-subtle)]">
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)] max-w-2xl">
-              Atlas interativo com{' '}
-              <strong className="font-medium text-[var(--text-primary)] tabular-nums">
+          <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2 pb-2.5 border-b border-[var(--border-subtle)]">
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-snug">
+              <strong className="font-semibold text-[var(--text-primary)] tabular-nums">
                 {entries.length.toLocaleString('pt-BR')}
               </strong>{' '}
-              anotações bíblicas em 10 traduções em português, com contexto histórico-crítico e leitura apologética.
+              anotações em 10 traduções com contexto histórico-crítico e leitura apologética.
             </p>
             {featuredEntries.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                <span className="text-[11px] text-[var(--text-muted)] mr-0.5">
+                <span className="text-xs text-[var(--text-muted)] mr-0.5">
                   Comece por:
                 </span>
                 {featuredEntries.map((item) => (
@@ -620,7 +619,7 @@ export function App() {
                     key={item.id}
                     type="button"
                     onClick={() => setSelectedEntryId(item.id)}
-                    className="px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--bg-surface)] text-[var(--text-accent)] border border-[var(--border-subtle)] hover:border-amber-500/45 hover:bg-amber-500/10 transition-colors cursor-pointer"
+                    className="px-2.5 py-0.5 rounded-lg text-xs font-medium bg-[var(--bg-surface)] text-[var(--text-accent)] border border-[var(--border-subtle)] hover:border-amber-500/45 hover:bg-amber-500/10 transition-colors cursor-pointer"
                   >
                     {item.label}
                   </button>
