@@ -426,7 +426,9 @@ export function App() {
       {/* Compact Single-Row Sticky Header */}
       <header
         className={`border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/92 backdrop-blur-md sticky top-0 z-30 transition-[padding] duration-150 ${
-          isScrolled ? 'py-2' : 'py-2.5'
+          isScrolled
+            ? 'pt-[calc(env(safe-area-inset-top,0px)+10px)] pb-2 sm:py-2'
+            : 'pt-[calc(env(safe-area-inset-top,0px)+16px)] pb-2.5 sm:py-2.5'
         } ${selectedEntry ? 'print:hidden' : ''}`}
       >
         <div className="mx-auto w-full min-w-0 max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5 lg:gap-4">
