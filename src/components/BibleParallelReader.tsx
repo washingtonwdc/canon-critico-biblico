@@ -295,7 +295,7 @@ function RunningChapterText({
                   backgroundColor: cat.bgSubtle,
                   borderColor: cat.borderSubtle,
                 }}
-                className="inline text-[11px] font-sans font-bold px-1 py-0.5 mr-1 rounded border tabular-nums cursor-pointer hover:brightness-110 transition-all"
+                className="inline text-[11px] font-sans font-bold px-1 py-0.5 mr-1 rounded border tabular-nums cursor-pointer hover:brightness-110 transition-[filter]"
               >
                 {verseNum}
               </sup>

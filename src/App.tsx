@@ -179,6 +179,12 @@ export function App() {
   const [testament, setTestament] = useState<'all' | 'AT' | 'NT'>('all');
   const [bookId, setBookId] = useState<string | 'all'>('all');
   const [query, setQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setDebouncedQuery(query), 180);
+    return () => window.clearTimeout(t);
+  }, [query]);
   const [sortMode, setSortMode] = useState<SortMode>('canonical');
   const [randomSeed, setRandomSeed] = useState(42);
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(() =>
@@ -278,8 +284,8 @@ export function App() {
   );
 
   const parsedReferences = useMemo(
-    () => parseBibleReferences(query, books),
-    [query, books]
+    () => parseBibleReferences(debouncedQuery, books),
+    [debouncedQuery, books]
   );
   const isReferenceSearch = parsedReferences.length > 0;
   const filteredEntries = useMemo(() => {
@@ -294,7 +300,7 @@ export function App() {
       category,
       testament,
       bookId,
-      query: isReferenceSearch ? '' : query,
+      query: isReferenceSearch ? '' : debouncedQuery,
     });
     const referenceFiltered = isReferenceSearch
       ? filtered.filter((entry) =>
@@ -325,7 +331,7 @@ export function App() {
     tensionFilter,
     testament,
     bookId,
-    query,
+    debouncedQuery,
     isReferenceSearch,
     parsedReferences,
     sortMode,
@@ -337,7 +343,7 @@ export function App() {
       category: 'all',
       testament,
       bookId,
-      query: isReferenceSearch ? '' : query,
+      query: isReferenceSearch ? '' : debouncedQuery,
     }).filter((entry) =>
       !isReferenceSearch || entryMatchesBibleReferences(entry, parsedReferences, booksById)
     );
@@ -358,7 +364,7 @@ export function App() {
     booksById,
     testament,
     bookId,
-    query,
+    debouncedQuery,
     isReferenceSearch,
     parsedReferences,
   ]);
@@ -426,14 +432,14 @@ export function App() {
         <div className="mx-auto w-full min-w-0 max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5 lg:gap-4">
           {/* Brand */}
           <div className="flex items-center gap-2.5 shrink-0">
-            <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-300 shrink-0">
+            <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/35 text-[var(--text-accent)] shrink-0">
               <GitFork className="w-4 h-4" aria-hidden="true" />
             </span>
-            <h1 className="font-display-serif text-lg sm:text-xl font-medium tracking-tight text-[var(--text-primary)] whitespace-nowrap">
+            <h1 className="font-display-serif text-xl sm:text-2xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] whitespace-nowrap">
               Cânon Crítico
             </h1>
             {!entriesLoading && (
-              <span className="hidden xl:inline-block px-2 py-0.5 rounded-md text-[11px] font-medium bg-[var(--bg-elevated)] text-[var(--text-secondary)] tabular-nums">
+              <span className="hidden xl:inline-block text-xs font-medium text-[var(--text-muted)] tabular-nums">
                 {entries.length.toLocaleString('pt-BR')}
               </span>
             )}
@@ -443,7 +449,7 @@ export function App() {
           <div
             role="tablist"
             aria-label="Modos de visualização"
-            className="order-3 lg:order-2 w-full lg:w-auto flex items-center gap-1 overflow-x-auto no-scrollbar border-t lg:border-t-0 border-[var(--border-subtle)] pt-1.5 lg:pt-0"
+            className="order-3 lg:order-2 w-full lg:w-auto flex items-center gap-0.5 xl:gap-1 overflow-x-auto lg:overflow-visible no-scrollbar border-t lg:border-t-0 border-[var(--border-subtle)] pt-1.5 lg:pt-0"
           >
             <button
               type="button"
@@ -451,7 +457,7 @@ export function App() {
               id="tab-arcos"
               aria-selected={activeTab === 'arcos'}
               onClick={() => setActiveTab('arcos')}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm font-medium whitespace-nowrap rounded-t-lg transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 lg:px-2 xl:px-2.5 py-1.5 text-xs sm:text-[13px] xl:text-sm font-medium whitespace-nowrap rounded-t-lg transition-colors cursor-pointer ${
                 activeTab === 'arcos'
                   ? 'text-[var(--text-accent)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -467,7 +473,7 @@ export function App() {
               id="tab-catalogo"
               aria-selected={activeTab === 'catalogo'}
               onClick={() => setActiveTab('catalogo')}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm font-medium whitespace-nowrap rounded-t-lg transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 lg:px-2 xl:px-2.5 py-1.5 text-xs sm:text-[13px] xl:text-sm font-medium whitespace-nowrap rounded-t-lg transition-colors cursor-pointer ${
                 activeTab === 'catalogo'
                   ? 'text-[var(--text-accent)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -488,7 +494,7 @@ export function App() {
               id="tab-biblia"
               aria-selected={activeTab === 'biblia'}
               onClick={() => setActiveTab('biblia')}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm font-medium whitespace-nowrap rounded-t-lg transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 lg:px-2 xl:px-2.5 py-1.5 text-xs sm:text-[13px] xl:text-sm font-medium whitespace-nowrap rounded-t-lg transition-colors cursor-pointer ${
                 activeTab === 'biblia'
                   ? 'text-[var(--text-accent)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -504,7 +510,7 @@ export function App() {
               id="tab-estatisticas"
               aria-selected={activeTab === 'estatisticas'}
               onClick={() => setActiveTab('estatisticas')}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm font-medium whitespace-nowrap rounded-t-lg transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 lg:px-2 xl:px-2.5 py-1.5 text-xs sm:text-[13px] xl:text-sm font-medium whitespace-nowrap rounded-t-lg transition-colors cursor-pointer ${
                 activeTab === 'estatisticas'
                   ? 'text-[var(--text-accent)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -517,7 +523,7 @@ export function App() {
 
           {/* Search + Theme Toggle */}
           <div className="order-2 lg:order-3 flex items-center gap-2 flex-1 sm:flex-initial justify-end min-w-0">
-            <div className="flex-1 sm:w-[250px] md:w-[270px] lg:w-[280px] min-w-0">
+            <div className="flex-1 sm:w-[220px] md:w-[230px] lg:w-[210px] xl:w-[235px] min-w-0">
               <label htmlFor="global-search" className="sr-only">
                 Buscar por palavra-chave, livro ou tema
               </label>
@@ -533,7 +539,7 @@ export function App() {
                   role="searchbox"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Buscar tema ou ref (Gn 1.1)…"
+                  placeholder="Buscar tema ou ref…"
                   className="w-full pl-9 pr-14 py-1.5 rounded-xl text-xs sm:text-sm bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-strong)] focus:border-[var(--accent-focus)] transition-colors"
                 />
                 {query ? (

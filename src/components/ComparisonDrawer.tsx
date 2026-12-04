@@ -719,7 +719,7 @@ export function ComparisonDrawer({
                       setPrimaryVersion(translationDivergence.recommendedVersions[1]);
                       setParallelVersion(translationDivergence.recommendedVersions[0]);
                     }}
-                    className="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-elevated)] text-[var(--text-accent-sky)] border border-sky-500/40 hover:brightness-110 transition-all cursor-pointer print:hidden"
+                    className="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-elevated)] text-[var(--text-accent-sky)] border border-sky-500/40 hover:brightness-110 transition-[filter] cursor-pointer print:hidden"
                   >
                     <Columns2 className="w-3.5 h-3.5" aria-hidden="true" />
                     Comparar{' '}
@@ -938,7 +938,7 @@ export function ComparisonDrawer({
                                 backgroundColor: relCat.bgSubtle,
                                 borderColor: relCat.borderSubtle,
                               }}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border hover:brightness-110 transition-all cursor-pointer text-left"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border hover:brightness-110 transition-[filter] cursor-pointer text-left"
                             >
                               <CategoryIcon category={rel.category} className="w-3.5 h-3.5 shrink-0" />
                               <span>{relCat.shortLabel}:</span>

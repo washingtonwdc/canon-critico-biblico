@@ -102,21 +102,10 @@ export function CatalogView({
                 )}
 
                 {entry.tags.length > 0 && (
-                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                    {entry.tags.slice(0, 4).map((tag) => (
-                      <span
-                        key={tag}
-                        className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)]"
-                      >
-                        #{tag}
-                      </span>
-                    ))}
-                    {entry.tags.length > 4 && (
-                      <span className="text-[11px] text-[var(--text-muted)] tabular-nums">
-                        +{entry.tags.length - 4}
-                      </span>
-                    )}
-                  </div>
+                  <p className="mt-2.5 text-[11px] text-[var(--text-muted)] truncate">
+                    {entry.tags.slice(0, 4).join(' · ')}
+                    {entry.tags.length > 4 ? ` · +${entry.tags.length - 4}` : ''}
+                  </p>
                 )}
               </div>
 

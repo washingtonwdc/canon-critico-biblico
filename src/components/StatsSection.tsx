@@ -187,7 +187,7 @@ export function StatsSection({
 
                   <div className="h-5 w-full rounded bg-[var(--bg-canvas)] overflow-hidden flex items-center">
                     <div
-                      className="h-full rounded-r transition-all duration-300"
+                      className="h-full rounded-r transition-[width] duration-300"
                       style={{
                         width: `${widthPct}%`,
                         backgroundColor: activeColor,
