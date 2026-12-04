@@ -434,27 +434,25 @@ export function App() {
         <div className="mx-auto w-full min-w-0 max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5 lg:gap-4">
           {/* Brand */}
           <div className="flex items-center gap-2.5 shrink-0">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/35 text-[var(--text-accent)] shrink-0">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-5 h-5"
-                aria-hidden="true"
-              >
-                {/* Open scripture pages */}
-                <path d="M3 12.5v6.2c2.8-1.2 6.2-1.2 9 .3 2.8-1.5 6.2-1.5 9-.3v-6.2" />
-                <path d="M12 12.2v6.8" />
-                {/* Contrasting / cross-reference arcs connecting both sides */}
-                <path d="M6.2 11.8C7.6 5.4 16.4 5.4 17.8 11.8" />
-                <path d="M9.2 12.2c1-3.2 4.6-3.2 5.6 0" opacity="0.65" />
-                <circle cx="6.2" cy="11.8" r="1.15" fill="currentColor" stroke="none" />
-                <circle cx="17.8" cy="11.8" r="1.15" fill="currentColor" stroke="none" />
-              </svg>
-            </span>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="w-7 h-7 sm:w-8 sm:h-8 text-[var(--text-accent)] shrink-0"
+              aria-hidden="true"
+            >
+              {/* Open scripture pages */}
+              <path d="M3 12.5v6.2c2.8-1.2 6.2-1.2 9 .3 2.8-1.5 6.2-1.5 9-.3v-6.2" />
+              <path d="M12 12.2v6.8" />
+              {/* Contrasting / cross-reference arcs connecting both sides */}
+              <path d="M6.2 11.8C7.6 5.4 16.4 5.4 17.8 11.8" />
+              <path d="M9.2 12.2c1-3.2 4.6-3.2 5.6 0" opacity="0.65" />
+              <circle cx="6.2" cy="11.8" r="1.15" fill="currentColor" stroke="none" />
+              <circle cx="17.8" cy="11.8" r="1.15" fill="currentColor" stroke="none" />
+            </svg>
             <h1 className="font-display-serif text-xl sm:text-2xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] whitespace-nowrap">
               Cânon Crítico
             </h1>
